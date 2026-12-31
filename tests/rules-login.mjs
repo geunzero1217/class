@@ -136,7 +136,7 @@ await can('우리 반 글 읽기', 'GET', 'posts/c1', T(a)); await can('첨부 �
 await no('남의 반 찾기', 'GET', 'enroll/2026/s90102', T(a)); await no('첨부 파일 전체 목록', 'GET', 'postfiles', T(a)); await no('학생이 글 쓰기', 'PUT', 'posts/c1/x', T(a), { k: 'notice' }); await no('첨부 파일 쓰기', 'PUT', 'postfiles/pf1/c0', T(a), 'x');
 for (const [n, u] of [['다른 반', other], ['익명', anon], ['스스로 만든 계정', self], ['모니터', mon]]) { await no(n + ' 글 읽기', 'GET', 'posts/c1', T(u)); await no(n + ' 제출', 'PUT', `subs/c1/t1/${u.localId}`, T(u), sub()); }
 await no('익명 첨부 파일', 'GET', 'postfiles/pf1', T(anon)); await no('지난 학년도 반 글', 'GET', 'posts/cOld', T(a));
-await can('제출 파일 올리기', 'PUT', SD + '/f0/c0', T(a), 'QUJD'); await no('네 번째 파일', 'PUT', SD + '/f3/c0', T(a), 'QUJD'); await no('파일 조각 넘김', 'PUT', SD + '/f0/c9', T(a), 'QUJD'); await no('큰 조각', 'PUT', SD + '/f0/c0', T(a), 'A'.repeat(800001));
+await can('제출 파일 올리기', 'PUT', SD + '/f0/c0', T(a), 'QUJD'); await no('네 번째 파일', 'PUT', SD + '/f3/c0', T(a), 'QUJD'); await no('파일 조각 넘김', 'PUT', SD + '/f0/c17', T(a), 'QUJD'); await no('큰 조각', 'PUT', SD + '/f0/c0', T(a), 'A'.repeat(800001));
 await no('남의 자리에 올리기', 'PUT', `subdata/c1/t1/${b.localId}/f0/c0`, T(a), 'QUJD');
 await no('제출 시각 속이기', 'PUT', SP, T(a), sub({ at: 1000 })); await no('남의 학번으로 제출', 'PUT', SP, T(a), sub({ sid: '90102' })); await no('저장됨 표시를 스스로', 'PUT', SP, T(a), sub({ got: 1 })); await no('드라이브 번호를 학생이 적기', 'PUT', SP, T(a), sub({ files: { f0: { name: 'a', size: 1, n: 1, d: 'x' } } })); await no('이상한 칸 추가', 'PUT', SP, T(a), sub({ score: 100 })); await no('너무 긴 글', 'PUT', SP, T(a), sub({ text: 'a'.repeat(5001) }));
 await no('공지에 제출', 'PUT', `subs/c1/n1/${a.localId}`, T(a), sub()); await no('없는 과제에 제출', 'PUT', `subs/c1/zz/${a.localId}`, T(a), sub()); await no('마감 후 제출', 'PUT', `subs/c1/tOld/${a.localId}`, T(a), sub()); await can('마감 후 제출 허용', 'PUT', `subs/c1/tLate/${a.localId}`, T(a), sub());
@@ -158,4 +158,15 @@ for (const [n, u] of [['익명', anon], ['스스로 만든 계정', self], ['등
 await can('학생이 읽은 시각', 'PUT', MA + '/sread', T(a), { '.sv': 'timestamp' }); await no('학생이 선생님 읽은 시각 고치기', 'PUT', MA + '/tread', T(a), 1); await can('선생님이 읽은 시각', 'PUT', MA + '/tread', T(tea), { '.sv': 'timestamp' });
 await no('학생이 받기 설정 고치기', 'PUT', 'chatset/off', T(a), true); await can('선생님이 받기 중지', 'PUT', 'chatset/off', T(tea), true); await can('학생이 받기 설정 읽기', 'GET', 'chatset/off', T(a));
 await no('중지 중에 학생이 보내기', 'PUT', CA + '/m5', T(a), ct('s')); await can('중지 중에도 선생님은 보내기', 'PUT', CA + '/m5', T(tea), ct('t')); await can('중지 중에도 지난 대화 읽기', 'GET', CA, T(a)); await can('다시 받기', 'DELETE', 'chatset/off', T(tea)); await can('다시 보내기', 'PUT', CA + '/m6', T(a), ct('s')); await can('선생님이 메시지 삭제', 'DELETE', CA + '/m2', T(tea));
+// ── 드라이브 자동 저장 (robots 에 등록된 전용 계정)
+const rb = await post(`${A}/accounts:signUp?key=x`, { email: 'drive-1@robot.invalid', password: 'abcd2345xx', returnSecureToken: true }), SQ = `subq/c1/t1/${a.localId}`;
+await admin('posts/c1/t1', { k: 'task', t: '과제', at: 1, due: soon }); await admin(SP, null); await admin(SD, null);
+await no('등록 전 자동 저장 계정이 목록 읽기', 'GET', 'subq', T(rb)); await no('스스로 등록하기', 'PUT', `robots/${rb.localId}`, T(rb), true); await no('학생이 등록하기', 'PUT', `robots/${a.localId}`, T(a), true); await admin(`robots/${rb.localId}`, true);
+await no('제출 없이 옮길 목록에 넣기', 'PUT', SQ, T(a), true); await can('열일곱 번째 조각', 'PUT', SD + '/f0/c16', T(a), 'QUJD'); await no('열여덟 번째 조각', 'PUT', SD + '/f0/c17', T(a), 'QUJD');
+await can('제출과 함께 옮길 목록에 넣기', 'PATCH', '', T(a), { [SP]: sub({ files: { f0: { name: 'a.txt', size: 10000000, n: 17 } } }), [SQ]: true }); await no('남의 것을 목록에 넣기', 'PUT', SQ, T(b), true); await no('학생이 목록 읽기', 'GET', 'subq', T(a)); await no('목록에 다른 값', 'PUT', SQ, T(a), 'x');
+await can('자동 저장 계정이 목록 읽기', 'GET', 'subq', T(rb)); await can('제출 읽기', 'GET', SP, T(rb)); await can('제출 파일 읽기', 'GET', SD + '/f0/c16', T(rb)); await can('과제 제목 읽기', 'GET', 'posts/c1/t1/t', T(rb)); await can('반 이름 읽기', 'GET', 'classes/c1/name', T(rb));
+for (const p of ['teachers', 'accounts', 'rosters', 'classes', 'posts/c1', 'subs', 'chats', 'chatmeta', 'feedback', 'att', 'enroll', 'robots', `accounts/${a.localId}`, CA]) await no('자동 저장 계정이 읽기: ' + p, 'GET', p, T(rb));
+await no('자동 저장 계정이 제출 고치기', 'PUT', SP + '/text', T(rb), 'x'); await no('자동 저장 계정이 제출 지우기', 'DELETE', SP, T(rb)); await no('자동 저장 계정이 파일 바꾸기', 'PUT', SD + '/f0/c0', T(rb), 'WFla');
+await no('없는 제출에 저장됨 표시', 'PUT', `subs/c1/t1/${b.localId}/got`, T(rb), 1); await no('학생이 저장됨 표시', 'PUT', SP + '/got', T(a), 1); await no('학생이 드라이브 번호', 'PUT', SP + '/files/f0/d', T(a), 'x');
+await can('저장 끝난 뒤 한꺼번에 정리', 'PATCH', '', T(rb), { [SP + '/files/f0/d']: 'abc', [SP + '/got']: 5, [SD]: null, [SQ]: null }); await can('자동 저장 시각', 'PUT', 'drivesync', T(rb), { at: 1, left: 0 }); await no('학생이 자동 저장 시각 쓰기', 'PUT', 'drivesync', T(a), { at: 1 });
 console.log(`\n통과 ${ok}, 실패 ${bad}`); process.exitCode = bad ? 1 : 0;

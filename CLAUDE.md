@@ -189,3 +189,11 @@ gh repo clone geunzero1217/class
 - 움직임: `js/common.js` `moveIn`/`moveOut`, 나머지는 `css/student.css`·`css/admin.css` 끝부분. 0.1~0.25초로 짧게. '애니메이션 줄이기' 설정이면 끔
 - 동의서 `VER` 3: 대화 추가, 국외 보관을 Firebase / Google Drive / GitHub 로 나눔. 학교 드라이브(icedu.kr)는 교육청 AIEP 계정이지만 Firebase 는 개인 프로젝트라 교육청 동의로 대신할 수 없음 (교육청과 구글의 계약 문서는 공개 자료에서 못 찾음)
 - 확인: 규칙 시험 230개, 가짜 서버로 양쪽 대화·읽지 않음 표시·중지·삭제·검색, 휴대폰 크기
+
+## 2026-12-31 제출물 드라이브 자동 저장 (**확인받은 뒤 적용할 것**)
+- 학생 제출 → Firebase(전과 같음) → `apps-script/Code.gs` `sync` 가 5분마다 드라이브로 옮기고 사이트의 파일을 지움. 관리 화면이나 선생님 컴퓨터가 꺼져 있어도 됨. [지금 저장]은 그대로 있음. 학생이 Apps Script 를 직접 부르지 않는 것은 그대로
+- 학생이 제출할 때 `subq/{cid}/{pid}/{uid}` = true (옮길 목록)를 같이 적음. 다 옮기면 지움. `drivesync` {at, left} = 마지막 실행. 20분 넘게 소식이 없으면 제출 현황에 '자동 저장이 중지되었습니다'
+- 자동 저장 전용 계정: `setup` 을 한 번 실행하면 `drive-…@robot.invalid` 계정을 만들고 비밀번호는 스크립트 속성에만 둠. uid 를 `robots/{uid}` = true 로 CLI 에서 등록해야 작동. 이 계정은 옮길 목록·제출물·과제 제목·반 이름만 읽고, 저장 표시와 파일 삭제만 할 수 있음
+- 다시 제출하면 드라이브의 예전 파일 이름 앞에 `[이전 제출] ` 을 붙임(지우지 않음). 제출 파일은 10MB × 3개
+- 적용 순서: 규칙 배포 + main → script.google.com 편집기에 Code.gs·appsscript.json 붙여 넣기 → `setup` 실행(선생님이 권한 허용) → 웹 앱 새 버전 배포 → `robots` 등록
+- 확인: `node tests/drive-sync.mjs`(가짜 드라이브), 규칙 시험 268개. **실제 드라이브에서는 미확인**

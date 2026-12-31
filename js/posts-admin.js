@@ -115,11 +115,11 @@ function compose(kind, pid, post, { cid, classes }, done) {
 
 /* ── 제출 현황 ── */
 function showSubs(cls, pid, post, done) {
-  const cid = cls.id, path = `${cid}/${pid}`; let subs = {}, fb = {}, busy = false, open = null;
+  const cid = cls.id, path = `${cid}/${pid}`; let subs = {}, fb = {}, busy = false, open = null, auto;
   const s = sheet(`<div class="fh"><button class="xb" data-x aria-label="닫기">${ic('x')}</button><h3>${esc(post.t)}<span class="kind">${esc(cls.name)} · ${post.due ? when(post.due) + ' 마감' : '마감 없음'}</span></h3><span class="spacer"></span>
-      <a class="btn" href="https://drive.google.com/drive/folders/${DRIVE_FOLDER}" target="_blank" rel="noopener">${ic('folder')}드라이브 열기</a><button class="primary" data-save></button></div>
+      <a class="btn" href="https://drive.google.com/drive/folders/${DRIVE_FOLDER}" target="_blank" rel="noopener">${ic('folder')}드라이브 열기</a><button data-save></button></div>
     <div class="fw"><div class="nums" data-cnt></div>
-    <div class="small muted">저장하면 드라이브의 <b>가림고 정보 수업 / ${esc(cls.name)} / ${esc(post.t)} / 학번 이름</b> 폴더로 정리되고, 저장한 파일은 사이트에서 삭제됩니다.</div>
+    <div class="small muted">제출물은 드라이브의 <b>가림고 정보 수업 / ${esc(cls.name)} / ${esc(post.t)} / 학번 이름</b> 폴더에 5분마다 자동으로 저장되고, 저장된 파일은 사이트에서 삭제됩니다. <span data-auto></span></div>
     <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>상태</th><th>제출물</th><th>피드백</th></tr></thead><tbody></tbody></table></div>`, () => { offs.forEach((o) => o()); done(); });
   const list = Object.values(cls.roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   const of = (sid) => Object.entries(subs).filter(([, x]) => x && x.sid === sid).sort((a, b) => b[1].at - a[1].at)[0];
@@ -127,7 +127,8 @@ function showSubs(cls, pid, post, done) {
   function draw() {
     const n = list.filter((m) => of(m.sid)).length, w = waiting().length;
     $('[data-cnt]', s.el).innerHTML = `<div><b>${n}</b>제출 완료</div><div><b>${list.length - n}</b>미제출</div>`;
-    if (!busy) { const b = $('[data-save]', s.el); b.innerHTML = `${ic('download')}드라이브에 저장 (${w}명)`; b.disabled = !w; }
+    if (!busy) { const b = $('[data-save]', s.el); b.innerHTML = `${ic('download')}지금 저장 (${w}명)`; b.disabled = !w; }
+    const old = !auto || now() - auto.at > 20 * 60000; $('[data-auto]', s.el).innerHTML = auto === undefined ? '' : old ? '<b class="red">자동 저장이 중지되었습니다. [지금 저장]을 누르세요.</b>' : `마지막 확인 ${fmtClock(auto.at)}${auto.left ? ` · 대기 ${auto.left}건` : ''}`;
     const ta = $('tbody textarea', s.el), draft = ta && ta.value, focused = ta && document.activeElement === ta;
     $('tbody', s.el).innerHTML = list.map((m) => {
       const x = of(m.sid); if (!x) return `<tr><td>${esc(m.sid)}</td><td>${esc(m.name)}</td><td class="muted">미제출</td><td></td><td></td></tr>`;
@@ -141,7 +142,7 @@ function showSubs(cls, pid, post, done) {
     }).join('') || '<tr><td colspan="5" class="muted">등록된 학생이 없습니다.</td></tr>';
     const t2 = $('tbody textarea', s.el); if (t2) { t2.value = ta ? draft : (fb[open] || {}).t || ''; if (focused || !ta) t2.focus(); }
   }
-  const offs = [onValue(r('subs/' + path), (x) => { subs = x.val() || {}; draw(); }), onValue(r('feedback/' + path), (x) => { fb = x.val() || {}; draw(); })];
+  const offs = [onValue(r('subs/' + path), (x) => { subs = x.val() || {}; draw(); }), onValue(r('feedback/' + path), (x) => { fb = x.val() || {}; draw(); }), onValue(r('drivesync'), (x) => { auto = x.val(); draw(); })];
 
   // 한 명씩 차례로 드라이브에 옮김. 드라이브에 저장된 것을 확인한 뒤에만 사이트에서 지움 → 중간에 멈춰도 다시 누르면 이어짐
   async function saveAll() {
@@ -149,14 +150,14 @@ function showSubs(cls, pid, post, done) {
     for (const [uid, v] of todo) {
       b.textContent = `저장 중 ${n + 1}/${todo.length}`;
       try {
-        const who = `${v.sid} ${(cls.roster['s' + v.sid] || v).name}`, to = { op: 'put', dirs: [cls.name, `${post.t} (${pid.slice(-4)})`, who] }, u = {};
+        const who = `${v.sid} ${(cls.roster['s' + v.sid] || v).name}`, to = { op: 'put', sub: `${path}/${uid}`, at: v.at, dirs: [cls.name, `${post.t} (${pid.slice(-4)})`, who] }, u = {};
         for (const [k, f] of Object.entries(v.files || {})) {
           const parts = await takeFile(`subdata/${path}/${uid}/${k}`, f), all = new Uint8Array(await new Blob(parts).arrayBuffer());
           u[`subs/${path}/${uid}/files/${k}/d`] = (await drive({ ...to, key: `${path}/${uid}/${v.at}/${k}`, name: f.name, data: toB64(all) })).id;
         }
         if (v.text) await drive({ ...to, key: `${path}/${uid}/${v.at}/text`, name: '제출 내용.txt', data: toB64(new TextEncoder().encode('\ufeff' + v.text.replace(/\r?\n/g, '\r\n'))) });
         // 저장하는 사이에 학생이 취소했거나 다시 냈으면 사이트의 것은 그대로 둠
-        if ((await get(r(`subs/${path}/${uid}/at`))).val() === v.at) await update(r(''), { ...u, [`subs/${path}/${uid}/got`]: now(), [`subdata/${path}/${uid}`]: null });
+        if ((await get(r(`subs/${path}/${uid}/at`))).val() === v.at) await update(r(''), { ...u, [`subs/${path}/${uid}/got`]: now(), [`subdata/${path}/${uid}`]: null, [`subq/${path}/${uid}`]: null });
         n++;
       } catch (er) { bad.push(`${v.sid}: ${{ busy: '드라이브가 응답하지 않습니다.', auth: '선생님 로그인을 확인할 수 없습니다.', size: '파일이 너무 큽니다.' }[er.drive] || er.message}`); if (er.drive === 'auth') break; }
     }

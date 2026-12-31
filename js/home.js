@@ -1,5 +1,5 @@
 // 학생 홈: 공지·과제 보기와 제출
-import { r, get, set, remove, onValue, serverTimestamp, now, query, limitToLast } from './fb.js';
+import { r, get, set, update, remove, onValue, serverTimestamp, now, query, limitToLast } from './fb.js';
 import { mountChat } from './chat.js';
 import { SUB_MAX, SUB_N, fmtSize, isRunnable, putFile, takeFile, saveAs, bodyHtml, dayKey, fmtDay, fmtClock, isLate } from './posts.js';
 
@@ -7,7 +7,7 @@ const VIEW = { home: '홈', notice: '공지', task: '과제', chat: '대화' }, 
 
 export function mountHome({ uid, acc }) {
   let view = 'home', open = null, seen = null, posts = {};      // posts[pid] = {id, cid, ...글}
-  const subs = {}, fb = {}, draft = {}, busy = {}, watched = new Set(), byClass = {};
+  const subs = {}, fb = {}, draft = {}, kept = {}, busy = {}, watched = new Set(), byClass = {};
   const today = () => dayKey(now());
 
   /* ── 대화 ── */
@@ -133,18 +133,19 @@ export function mountHome({ uid, acc }) {
         f.slot = slot;
       }
       const files = Object.fromEntries(d.files.map((f) => [f.slot, { name: f.name, size: f.size, n: f.n }]));
-      await set(r('subs/' + root), { sid: acc.sid, name: acc.name, at: serverTimestamp(), text: d.text.trim() || null, files: d.files.length ? files : null });
-      delete draft[p.id]; toast('제출되었습니다.');
+      await update(r(''), { [`subq/${root}`]: true, [`subs/${root}`]: { sid: acc.sid, name: acc.name, at: serverTimestamp(), text: d.text.trim() || null, files: d.files.length ? files : null } });   // subq: 드라이브에 옮길 목록
+      kept[p.id] = d.files.filter((f) => f.file); delete draft[p.id]; toast('제출되었습니다.');
     } catch (er) { console.warn(er); d.err = canSubmit(p) ? '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.' : '마감되어 제출할 수 없습니다.'; }
     delete busy[p.id]; draw();
   }
   async function undo(p) {
-    const s = subs[p.id];
-    if (!confirm(s.got && s.files ? '제출을 취소하시겠습니까?\n이미 드라이브에 저장된 파일은 다시 첨부해야 합니다.' : '제출을 취소하시겠습니까?')) return;
-    busy[p.id] = '취소 중'; draw();
+    const again = () => (kept[p.id] || []).map(({ name, size, file }) => ({ name, size, file })), gone = (s) => s.got && Object.keys(s.files || {}).length > again().length;
+    if (!subs[p.id]) return;
+    if (!confirm(gone(subs[p.id]) ? '제출을 취소하시겠습니까?\n이미 드라이브에 저장된 파일은 다시 첨부해야 합니다.' : '제출을 취소하시겠습니까?')) return;
+    const s = subs[p.id]; if (!s) return; busy[p.id] = '취소 중'; draw();
     try {
       await remove(r(`subs/${p.cid}/${p.id}/${uid}`));
-      draft[p.id] = { text: s.text || '', files: s.got ? [] : Object.entries(s.files || {}).map(([slot, f]) => ({ ...f, slot })) };
+      draft[p.id] = { text: s.text || '', files: s.got ? again() : Object.entries(s.files || {}).map(([slot, f]) => ({ ...f, slot })) };
       toast('제출이 취소되었습니다.');
     } catch (_) { toast('취소하지 못했습니다. 인터넷 연결을 확인하세요.', 4000); }
     delete busy[p.id]; draw();

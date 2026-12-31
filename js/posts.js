@@ -6,7 +6,7 @@ import { toB64, fromB64, CHUNK, MB, fmtSize, isRunnable } from './p2p.js';
 export { fmtSize, isRunnable };
 
 export const ATT_MAX = 10 * MB;          // 첨부 파일 한 개
-export const SUB_MAX = 5 * MB, SUB_N = 3; // 제출 파일 한 개, 개수 (규칙과 같아야 함)
+export const SUB_MAX = 10 * MB, SUB_N = 3; // 제출 파일 한 개, 개수 (규칙과 같아야 함)
 
 /** 파일을 조각내어 path/c0, c1… 에 올림. 반환: 조각 수 */
 export async function putFile(path, file, onProgress = () => {}) {
@@ -50,7 +50,7 @@ export const isLate = (post, sub) => !!(post.due && sub.at > post.due);
 /** 글 지우기 (제출물·피드백 포함). 첨부 파일은 다른 반에서 안 쓸 때만 지움 */
 export async function deletePost(cid, pid) {
   const p = (await get(r(`posts/${cid}/${pid}`))).val();
-  const u = { [`posts/${cid}/${pid}`]: null, [`subs/${cid}/${pid}`]: null, [`subdata/${cid}/${pid}`]: null, [`feedback/${cid}/${pid}`]: null };
+  const u = { [`posts/${cid}/${pid}`]: null, [`subs/${cid}/${pid}`]: null, [`subdata/${cid}/${pid}`]: null, [`feedback/${cid}/${pid}`]: null, [`subq/${cid}/${pid}`]: null };
   for (const fid of Object.keys((p && p.files) || {})) await dropFile(fid, cid, pid, u);
   await update(r(''), u);
 }
