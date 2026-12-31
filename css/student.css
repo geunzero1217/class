@@ -46,6 +46,9 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .sign .btn { height: 44px; font-size: 15px; margin-top: 4px; }
 .sign .foot { margin-top: 18px; display: flex; justify-content: flex-end; }
 
+.or { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 13px; color: var(--muted); } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.sign .gbtn { width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; } #gErr { margin-top: 10px; }
+.glink { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; } .glink > div { flex: 1; min-width: 0; } .glink span { display: block; overflow-wrap: anywhere; } dialog .glink .btn { width: auto; margin: 0; }
 .sign section.wide { width: min(620px, 100%); } dialog.wide { width: min(620px, calc(100% - 32px)); max-height: 88vh; }
 .sign form .ck { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
 .sign form .ck input { width: 18px; height: 18px; margin: 0; accent-color: var(--go); }
@@ -82,7 +85,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .flow { flex: 1; overflow: auto; }
 .empty { padding: 28px 20px; color: var(--muted); }
 .only-m { display: none !important; }
-dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(320px, calc(100% - 32px)); color: var(--ink); box-shadow: 0 12px 40px #0003; }
+dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(360px, calc(100% - 32px)); color: var(--ink); box-shadow: 0 12px 40px #0003; }
 dialog::backdrop { background: #0006; }
 dialog .who { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-weight: 700; }
 dialog .btn { width: 100%; margin-top: 8px; }

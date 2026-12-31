@@ -3,12 +3,13 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut, connectAuthEmulator,
   signInWithEmailAndPassword, updatePassword, setPersistence, browserSessionPersistence,
+  linkWithPopup, unlink, getAdditionalUserInfo, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getDatabase, ref, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved,
   onDisconnect, serverTimestamp, query, orderByChild, equalTo, off, connectDatabaseEmulator,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { firebaseConfig, iceServers, LATE_MINUTES, PERIODS } from './firebase-config.js';
+import { firebaseConfig, iceServers, LATE_MINUTES, PERIODS, STUDENT_DOMAIN } from './firebase-config.js';
 
 export const CONFIGURED = !String(firebaseConfig.apiKey || '').includes('PASTE');
 if (!CONFIGURED) {
@@ -76,6 +77,44 @@ export const saveAgree = (uid, v) => set(r(`accounts/${uid}/agree`), { v, at: se
 export async function changeMyPassword(pw) {
   await updatePassword(auth.currentUser, pw);
   await remove(r(`accounts/${auth.currentUser.uid}/must`));
+}
+
+/* ───────── 학교 Google 계정 연결 (선택) ─────────
+   학번으로 로그인한 학생이 자기 계정에 학교 Google 계정을 붙인다. 붙인 뒤에는 어느 쪽으로 로그인해도 같은 uid.
+   학교 주소인지는 여기서만 확인한다: 규칙에서는 연결된 구글 주소를 볼 수 없음. 다른 주소를 억지로 붙여도 자기 계정에만 들어갈 수 있음 */
+const isSchool = (email) => String(email || '').toLowerCase().endsWith('@' + STUDENT_DOMAIN);
+const schoolProvider = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ hd: STUDENT_DOMAIN, prompt: 'select_account' }); return p; };
+export const googleOf = (u) => { const g = u && u.providerData.find((p) => p.providerId === 'google.com'); return g ? g.email : null; };
+const NOT_SCHOOL = `@${STUDENT_DOMAIN} 계정만 사용할 수 있습니다.`;
+/** 구글 창에서 생긴 오류를 안내 문구로. 스스로 닫은 것은 빈 문구 */
+const googleErr = (er) => new Error({
+  'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-cancelled': '',
+  'auth/popup-blocked': '팝업이 차단되었습니다. 팝업을 허용한 후 다시 시도하세요.',
+  'auth/network-request-failed': '인터넷 연결을 확인하세요.',
+  'auth/credential-already-in-use': '다른 계정에 연결된 Google 계정입니다. 선생님께 문의하세요.',
+  'auth/email-already-in-use': '다른 계정에 연결된 Google 계정입니다. 선생님께 문의하세요.',
+  'auth/requires-recent-login': '다시 로그인한 후 시도하세요.',
+  'auth/provider-already-linked': '이미 연결되어 있습니다.',
+}[er.code] ?? 'Google 로그인에 실패했습니다. 다시 시도하세요.');
+export async function linkGoogle() {
+  let res;
+  try { res = await linkWithPopup(auth.currentUser, schoolProvider()); } catch (er) { throw googleErr(er); }
+  if (isSchool(googleOf(res.user))) return googleOf(res.user);
+  await unlink(res.user, 'google.com');
+  throw new Error(NOT_SCHOOL);
+}
+export async function unlinkGoogle() { try { await unlink(auth.currentUser, 'google.com'); } catch (er) { throw googleErr(er); } }
+export async function studentGoogleLogin() {
+  await setPersistence(auth, browserSessionPersistence);
+  let res;
+  try { res = await signInWithPopup(auth, schoolProvider()); } catch (er) { throw googleErr(er); }
+  const user = res.user, y = schoolYear(), acc = await myAccount(user.uid);
+  if (acc && isSchool(googleOf(user)) && isStudentUser(user) && (acc.year === y || (new Date().getMonth() < 2 && acc.year === y + 1))) return { user, acc };
+  const school = isSchool(googleOf(user));
+  // 연결한 적 없는 계정으로 누르면 빈 계정이 새로 생기므로 바로 지움. 원래 있던 계정(선생님 등)은 건드리지 않음
+  if (getAdditionalUserInfo(res).isNewUser) { try { await deleteUser(user); } catch (_) { /* */ } }
+  await signOut(auth).catch(() => {});
+  throw new Error(school ? '연결된 학생 계정이 없습니다. 학번으로 로그인한 후 내 계정에서 연결하세요.' : NOT_SCHOOL);
 }
 
 /* ───────── 선생님 로그인 ───────── */

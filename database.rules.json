@@ -22,14 +22,14 @@
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$cid": {
         "$did": {
-          ".read": "auth != null && ((root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()) || ((auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val()))"
+          ".read": "auth != null && ((root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()) || (((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val()))"
         }
       }
     },
     "slides": {
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$did": {
-        ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || (root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()) || (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()))"
+        ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || (root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()) || ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()))"
       }
     },
     "lessons": {
@@ -46,7 +46,7 @@
       ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$code": {
-        ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())"
+        ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())"
       }
     },
     "members": {
@@ -55,7 +55,7 @@
       "$lid": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('lessons').child($lid).child('status').val() === 'open' && newData.child('code').val() === root.child('lessons').child($lid).child('code').val() && newData.child('sid').val() === root.child('accounts').child(auth.uid).child('sid').val() && newData.child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child(root.child('lessons').child($lid).child('cid').val()).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('lessons').child($lid).child('status').val() === 'open' && newData.child('code').val() === root.child('lessons').child($lid).child('code').val() && newData.child('sid').val() === root.child('accounts').child(auth.uid).child('sid').val() && newData.child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child(root.child('lessons').child($lid).child('cid').val()).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()",
           ".validate": "newData.hasChildren(['sid', 'n', 'at']) && newData.child('at').val() === now && root.child('rosters').child(root.child('lessons').child($lid).child('cid').val()).child('s' + newData.child('sid').val()).child('n').val() === newData.child('n').val()"
         }
       }
@@ -129,7 +129,7 @@
       }
     },
     "current": {
-      ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || ((auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && (!data.exists() || (root.child('rosters').child(data.child('cid').val()).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child(data.child('cid').val()).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()))) || (root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()))",
+      ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || (((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && (!data.exists() || (root.child('rosters').child(data.child('cid').val()).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child(data.child('cid').val()).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()))) || (root.child('displayKey').exists() && root.child('viewers').child(auth.uid).val() === root.child('displayKey').val()))",
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()"
     },
     "displays": {
@@ -180,7 +180,7 @@
           ".write": "auth != null && auth.uid === $uid && !newData.exists() && root.child('accounts').child($uid).child('agree').exists()"
         },
         "agree": {
-          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child($uid).child('sid').exists() && newData.exists()",
+          ".write": "auth != null && auth.uid === $uid && (auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child($uid).child('sid').exists() && newData.exists()",
           ".validate": "newData.hasChildren(['v', 'at'])",
           "v": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
           "at": { ".validate": "newData.val() === now" },
@@ -246,7 +246,7 @@
       ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$cid": {
-        ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val())"
+        ".read": "auth != null && (((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val())"
       }
     },
     "postuse": {
@@ -256,7 +256,7 @@
     "postfiles": {
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$fid": {
-        ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()))"
+        ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()))"
       }
     },
     "enroll": {
@@ -264,7 +264,7 @@
       ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
       "$y": {
         "$s": {
-          ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && $y === '' + root.child('accounts').child(auth.uid).child('year').val() && $s === 's' + root.child('accounts').child(auth.uid).child('sid').val()"
+          ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && $y === '' + root.child('accounts').child(auth.uid).child('year').val() && $s === 's' + root.child('accounts').child(auth.uid).child('sid').val()"
         }
       }
     },
@@ -275,7 +275,7 @@
         "$pid": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()) && root.child('posts').child($cid).child($pid).child('k').val() === 'task' && (root.child('posts').child($cid).child($pid).child('late').val() === true || !root.child('posts').child($cid).child($pid).child('due').exists() || now <= root.child('posts').child($cid).child($pid).child('due').val()) && (!data.exists() || !newData.exists())",
+            ".write": "auth != null && auth.uid === $uid && (((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()) && root.child('posts').child($cid).child($pid).child('k').val() === 'task' && (root.child('posts').child($cid).child($pid).child('late').val() === true || !root.child('posts').child($cid).child($pid).child('due').exists() || now <= root.child('posts').child($cid).child($pid).child('due').val()) && (!data.exists() || !newData.exists())",
             ".validate": "newData.hasChildren(['sid', 'name', 'at']) && (root.child('teachers').child(auth.uid).exists() || (newData.child('at').val() === now && newData.child('sid').val() === root.child('accounts').child(auth.uid).child('sid').val() && newData.child('name').val() === root.child('accounts').child(auth.uid).child('name').val() && !newData.hasChild('got')))",
             "sid": {
               ".validate": "newData.isString()"
@@ -326,7 +326,7 @@
         "$pid": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()) && root.child('posts').child($cid).child($pid).child('k').val() === 'task' && (root.child('posts').child($cid).child($pid).child('late').val() === true || !root.child('posts').child($cid).child($pid).child('due').exists() || now <= root.child('posts').child($cid).child($pid).child('due').val()) && !root.child('subs').child($cid).child($pid).child($uid).exists()",
+            ".write": "auth != null && auth.uid === $uid && (((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('rosters').child($cid).child('s' + root.child('accounts').child(auth.uid).child('sid').val()).child('n').val() === root.child('accounts').child(auth.uid).child('n').val() && root.child('classes').child($cid).child('year').val() === root.child('accounts').child(auth.uid).child('year').val()) && root.child('posts').child($cid).child($pid).child('k').val() === 'task' && (root.child('posts').child($cid).child($pid).child('late').val() === true || !root.child('posts').child($cid).child($pid).child('due').exists() || now <= root.child('posts').child($cid).child($pid).child('due').val()) && !root.child('subs').child($cid).child($pid).child($uid).exists()",
             "$f": {
               ".validate": "$f.matches(/^f[0-2]$/)",
               "$c": {
@@ -351,7 +351,7 @@
     "seen": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && (auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())",
+        ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())",
         ".validate": "newData.val() === now"
       }
     }

@@ -5,8 +5,8 @@
 <title>가림고등학교 정보</title>
 <!-- 글꼴이 늦거나 막혀 있어도 화면이 먼저 나오게 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css?v=d0ad1d0e">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=d0ad1d0e","./js/fb.js":"./js/fb.js?v=d0ad1d0e","./js/files-student.js":"./js/files-student.js?v=d0ad1d0e","./js/files-teacher.js":"./js/files-teacher.js?v=d0ad1d0e","./js/firebase-config.js":"./js/firebase-config.js?v=d0ad1d0e","./js/folder.js":"./js/folder.js?v=d0ad1d0e","./js/home.js":"./js/home.js?v=d0ad1d0e","./js/p2p.js":"./js/p2p.js?v=d0ad1d0e","./js/posts-admin.js":"./js/posts-admin.js?v=d0ad1d0e","./js/posts.js":"./js/posts.js?v=d0ad1d0e","./js/privacy.js":"./js/privacy.js?v=d0ad1d0e","./js/viewer.js":"./js/viewer.js?v=d0ad1d0e"}}</script>
+<link rel="stylesheet" href="css/student.css?v=a77f0765">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=a77f0765","./js/fb.js":"./js/fb.js?v=a77f0765","./js/files-student.js":"./js/files-student.js?v=a77f0765","./js/files-teacher.js":"./js/files-teacher.js?v=a77f0765","./js/firebase-config.js":"./js/firebase-config.js?v=a77f0765","./js/folder.js":"./js/folder.js?v=a77f0765","./js/home.js":"./js/home.js?v=a77f0765","./js/p2p.js":"./js/p2p.js?v=a77f0765","./js/posts-admin.js":"./js/posts-admin.js?v=a77f0765","./js/posts.js":"./js/posts.js?v=a77f0765","./js/privacy.js":"./js/privacy.js?v=a77f0765","./js/viewer.js":"./js/viewer.js?v=a77f0765"}}</script>
 </head>
 <body>
 <div class="sign" id="sign" hidden>
@@ -20,6 +20,9 @@
       <div class="err" role="alert"></div>
       <button class="btn" type="submit">로그인</button>
     </form>
+    <div class="or">또는</div>
+    <button class="btn w gbtn" id="gLogin"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>학교 Google 계정으로 로그인</button>
+    <div class="err" id="gErr" role="alert"></div>
     <div class="foot"><button class="link" id="pvOpen">개인정보 처리 안내</button></div>
   </section>
   <section id="vAgree" class="wide" hidden>
@@ -72,6 +75,8 @@
 
 <dialog id="meBox">
   <div class="who"><span class="av"></span><span id="meName"></span></div>
+  <div class="glink"><div><b>학교 Google 계정</b><span class="kind" id="gMail"></span></div><button class="btn w" id="gLink"></button></div>
+  <div class="err" id="gErr2" role="alert"></div>
   <button class="btn w" id="toPw">비밀번호 변경</button>
   <button class="btn w" id="out">로그아웃</button>
   <button class="btn w" id="meX">닫기</button>
@@ -79,9 +84,9 @@
 
 <dialog id="pvBox" class="wide"><div class="doc"></div><button class="btn w" id="pvX">닫기</button></dialog>
 
-<script src="js/common.js?v=d0ad1d0e"></script>
+<script src="js/common.js?v=a77f0765"></script>
 <script type="module">
-import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount, saveAgree, INIT_PW } from './js/fb.js';
+import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount, saveAgree, INIT_PW, googleOf, linkGoogle, unlinkGoogle, studentGoogleLogin } from './js/fb.js';
 import { mountHome } from './js/home.js';
 import { VER, COLLECT, ABROAD, RIGHTS } from './js/privacy.js';
 
@@ -123,12 +128,17 @@ const needAgree = () => !acc.agree || acc.agree.v !== VER;
 
 /* ── 로그인 ── */
 onSubmit($('#fLogin'), async () => {
-  const u = auth.currentUser;
-  if (u && !u.isAnonymous && !isStudentUser(u)) throw new Error('선생님 계정으로 로그인되어 있습니다. 시크릿 창이나 다른 기기에서 로그인하세요.');
+  notTeacher();
   const pw = $('#pw').value; $('#pw').value = '';
   const res = await studentLogin($('#sid').value.trim(), $('#name').value, pw);
   acc = res.acc; uid = res.user.uid; start();
 });
+const notTeacher = () => { const u = auth.currentUser; if (u && !u.isAnonymous && !isStudentUser(u)) throw new Error('선생님 계정으로 로그인되어 있습니다. 시크릿 창이나 다른 기기에서 로그인하세요.'); };
+$('#gLogin').onclick = async () => {
+  const b = $('#gLogin'); $('#gErr').textContent = ''; b.disabled = true;
+  try { notTeacher(); const res = await studentGoogleLogin(); acc = res.acc; uid = res.user.uid; start(); } catch (er) { $('#gErr').textContent = er.message; }
+  b.disabled = false;
+};
 onSubmit($('#fPw'), async () => {
   const a = $('#pw1').value;
   if (a !== $('#pw2').value) throw new Error('새 비밀번호가 일치하지 않습니다.');
@@ -144,7 +154,16 @@ onSubmit($('#fPw'), async () => {
 $('#pwBack').onclick = () => (acc.must ? logout() : show('home'));
 
 /* ── 홈 ── */
-$$('[data-me]').forEach((b) => (b.onclick = () => $('#meBox').showModal()));
+$$('[data-me]').forEach((b) => (b.onclick = () => { $('#gErr2').textContent = ''; drawGoogle(); $('#meBox').showModal(); }));
+function drawGoogle() { const g = googleOf(auth.currentUser); $('#gMail').textContent = g || '연결 안 됨'; $('#gLink').textContent = g ? '연결 해제' : '연결'; }
+$('#gLink').onclick = async () => {
+  const b = $('#gLink'); $('#gErr2').textContent = ''; b.disabled = true;
+  try {
+    if (googleOf(auth.currentUser)) { if (confirm('Google 계정 연결을 해제하시겠습니까?')) { await unlinkGoogle(); toast('연결이 해제되었습니다.'); } }
+    else { await linkGoogle(); toast('연결되었습니다. 다음부터 Google 계정으로 로그인할 수 있습니다.', 4000); }
+  } catch (er) { $('#gErr2').textContent = er.message; }
+  drawGoogle(); b.disabled = false;
+};
 $('#meX').onclick = () => $('#meBox').close();
 $('#toPw').onclick = () => { $('#meBox').close(); show('vPw'); };
 $('#out').onclick = logout;

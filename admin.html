@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>관리자 - 가림고등학교 정보</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css?v=d0ad1d0e">
-<link rel="stylesheet" href="css/admin.css?v=d0ad1d0e">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=d0ad1d0e","./js/fb.js":"./js/fb.js?v=d0ad1d0e","./js/files-student.js":"./js/files-student.js?v=d0ad1d0e","./js/files-teacher.js":"./js/files-teacher.js?v=d0ad1d0e","./js/firebase-config.js":"./js/firebase-config.js?v=d0ad1d0e","./js/folder.js":"./js/folder.js?v=d0ad1d0e","./js/home.js":"./js/home.js?v=d0ad1d0e","./js/p2p.js":"./js/p2p.js?v=d0ad1d0e","./js/posts-admin.js":"./js/posts-admin.js?v=d0ad1d0e","./js/posts.js":"./js/posts.js?v=d0ad1d0e","./js/privacy.js":"./js/privacy.js?v=d0ad1d0e","./js/viewer.js":"./js/viewer.js?v=d0ad1d0e"}}</script>
+<link rel="stylesheet" href="css/student.css?v=a77f0765">
+<link rel="stylesheet" href="css/admin.css?v=a77f0765">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=a77f0765","./js/fb.js":"./js/fb.js?v=a77f0765","./js/files-student.js":"./js/files-student.js?v=a77f0765","./js/files-teacher.js":"./js/files-teacher.js?v=a77f0765","./js/firebase-config.js":"./js/firebase-config.js?v=a77f0765","./js/folder.js":"./js/folder.js?v=a77f0765","./js/home.js":"./js/home.js?v=a77f0765","./js/p2p.js":"./js/p2p.js?v=a77f0765","./js/posts-admin.js":"./js/posts-admin.js?v=a77f0765","./js/posts.js":"./js/posts.js?v=a77f0765","./js/privacy.js":"./js/privacy.js?v=a77f0765","./js/viewer.js":"./js/viewer.js?v=a77f0765"}}</script>
 </head>
 <body>
 <div class="sign" id="loginView" hidden>
@@ -46,7 +46,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/common.js?v=d0ad1d0e"></script>
+<script src="js/common.js?v=a77f0765"></script>
 <script type="module">
 import {
   auth, r, get, set, update, remove, push, onValue, serverTimestamp, waitAuth, googleLogin, ensureTeacher, signOut,
@@ -459,7 +459,7 @@ async function tabStudents() {
   };
   $$('[data-reset]').forEach((b) => (b.onclick = async () => {
     const s = list.find((x) => String(x.sid) === b.dataset.reset), a = accOf(b.dataset.reset);
-    if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 ${INIT_PW}로 초기화하시겠습니까?\n다음 로그인 시 새 비밀번호로 변경해야 합니다.`)) return;
+    if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 ${INIT_PW}로 초기화하시겠습니까?\n다음 로그인 시 새 비밀번호로 변경해야 하며, 연결된 Google 계정은 해제됩니다.`)) return;
     b.disabled = true;
     try { await resetPassword(a.uid); await tabStudents(); toast(`${s.name} 학생의 비밀번호가 ${INIT_PW}로 초기화되었습니다.`, 5000); }
     catch (er) { alert(er.message); b.disabled = false; }

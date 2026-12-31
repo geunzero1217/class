@@ -31,6 +31,22 @@ await admin('', {
 const mem = (sid, n, x = {}) => ({ sid, n, name: n, code: '123456', at: { '.sv': 'timestamp' }, ...x });
 const T = (u) => u.idToken;
 
+// 구글 계정을 연결한 학생: 같은 uid, 로그인 방법만 google.com
+const idp = (sub, email, x = {}) => post(`${A}/accounts:signInWithIdp?key=x`, { requestUri: 'http://localhost', returnSecureToken: true, postBody: 'providerId=google.com&id_token=' + encodeURIComponent(JSON.stringify({ sub, email, email_verified: true })), ...x });
+await idp('gb', 'b@icedu.kr', { idToken: b.idToken }); await idp('gm', 'm@icedu.kr', { idToken: m.idToken });
+const gb = await idp('gb', 'b@icedu.kr'), gm = await idp('gm', 'm@icedu.kr'), gx = await idp('gx', 'x@icedu.kr');
+t('됨   연결한 구글로 로그인하면 같은 계정', gb.localId === b.localId && gm.localId === m.localId);
+await can('연결한 구글로 로그인한 학생이 코드 확인', 'GET', 'codes/123456', T(gb));
+await can('연결한 구글로 로그인한 학생이 자기 반 과제 읽기', 'GET', 'posts/c1', T(gb));
+await no('연결한 구글로 로그인한 학생이 다른 반 과제 읽기', 'GET', 'posts/c2', T(gb));
+await no('연결한 구글로 로그인한 학생이 명단 읽기', 'GET', 'rosters', T(gb));
+await no('연결한 구글로 로그인한 학생이 남의 계정 읽기', 'GET', `accounts/${a.localId}`, T(gb));
+await no('구글로 들어와도 첫 비밀번호 안 바꾼 학생은 막힘', 'GET', 'codes/123456', T(gm));
+for (const p of ['codes/123456', 'posts/c1', 'accounts', 'live/l1', 'current']) await no('등록 안 된 구글 계정이 읽기: ' + p, 'GET', p, T(gx));
+await no('등록 안 된 구글 계정이 입장', 'PUT', `members/l1/${gx.localId}`, T(gx), mem('90101', '가'));
+await no('등록 안 된 구글 계정이 스스로 등록', 'PUT', `accounts/${gx.localId}`, T(gx), acc('90101', '가'));
+await no('등록 안 된 구글 계정이 선생님 되기', 'PUT', `teachers/${gx.localId}`, T(gx), { email: 'x@icedu.kr' });
+
 await can('등록된 학생이 코드 확인', 'GET', 'codes/123456', T(a));
 await no('익명이 코드 확인', 'GET', 'codes/123456', T(anon));
 await no('스스로 만든 계정이 코드 확인', 'GET', 'codes/123456', T(self));

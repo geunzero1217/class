@@ -39,7 +39,7 @@ export async function listAccounts() {
   const v = (await get(r('accounts'))).val() || {};
   return Object.entries(v).map(([uid, a]) => ({ uid, ...a }));
 }
-const setPw = (localId, password) => call(':update', { localId, password, validSince: String(Math.floor(Date.now() / 1000)) });
+const setPw = (localId, password) => call(':update', { localId, password, deleteProvider: ['google.com'], validSince: String(Math.floor(Date.now() / 1000)) });
 
 async function createOne(s, year) {
   const email = studentEmail(year, s.sid), pw = INIT_PW;
@@ -72,7 +72,7 @@ export async function createAccounts(students, year, onProgress) {
   made.sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   return { made, failed };
 }
-/** 비밀번호를 처음 값으로 되돌림. 다음 로그인 때 바꿔야 함 */
+/** 비밀번호를 처음 값으로 되돌림. 연결된 Google 계정도 끊음(남의 계정이 붙어 있을 수 있으므로). 다음 로그인 때 바꿔야 함 */
 export async function resetPassword(uid) {
   await adminToken();
   await update(r('accounts/' + uid), { must: true });
