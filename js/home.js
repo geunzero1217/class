@@ -56,7 +56,7 @@ export function mountHome({ uid, acc }) {
     const nav = Object.entries(VIEW).map(([k, n]) => `<button data-v="${k}" class="${view === k ? 'on' : ''} ${cnt[k] ? 'un' : ''}">${ic({ home: 'home', notice: 'megaphone', task: 'doc' }[k])}<span>${n}</span>${cnt[k] ? `<i class="cnt">${cnt[k]}</i>` : ''}</button>`).join('');
     put($('#nav'), nav); put($('#bar'), nav);
     $('#home').dataset.view = view; $('#home').classList.toggle('opened', !!open);
-    put($('#hdW'), VIEW[view]); put($('#hdM'), view === 'home' ? `가림고 정보 수업<small>${TEACHER} 선생님</small>` : VIEW[view]);
+    put($('#hdW'), VIEW[view]); put($('#hdM'), view === 'home' ? `가림고등학교<small>정보 · ${TEACHER} 선생님</small>` : VIEW[view]);
     const due = todo();
     $('#due').hidden = view !== 'home'; $('#due').classList.toggle('none', !due.length);
     put($('#due'), `<h2>마감 예정</h2>${due.map((p) => `<button data-open="${p.id}"><b>${esc(p.t)}</b><span class="kind ${isHot(p) ? 'red' : ''}">${dueText(p)}</span></button>`).join('') || '<p class="kind">예정된 과제가 없습니다.</p>'}`);

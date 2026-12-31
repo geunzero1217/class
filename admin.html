@@ -2,65 +2,55 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>수업 관리</title>
-<link rel="stylesheet" href="css/style.css?v=9c6bc2ac">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
+<title>관리자 - 가림고등학교 정보</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/student.css?v=d0ad1d0e">
+<link rel="stylesheet" href="css/admin.css?v=d0ad1d0e">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=d0ad1d0e","./js/fb.js":"./js/fb.js?v=d0ad1d0e","./js/files-student.js":"./js/files-student.js?v=d0ad1d0e","./js/files-teacher.js":"./js/files-teacher.js?v=d0ad1d0e","./js/firebase-config.js":"./js/firebase-config.js?v=d0ad1d0e","./js/folder.js":"./js/folder.js?v=d0ad1d0e","./js/home.js":"./js/home.js?v=d0ad1d0e","./js/p2p.js":"./js/p2p.js?v=d0ad1d0e","./js/posts-admin.js":"./js/posts-admin.js?v=d0ad1d0e","./js/posts.js":"./js/posts.js?v=d0ad1d0e","./js/privacy.js":"./js/privacy.js?v=d0ad1d0e","./js/viewer.js":"./js/viewer.js?v=d0ad1d0e"}}</script>
 </head>
 <body>
-<div id="loginView" class="center-page" hidden>
-  <div class="card login">
-    <div class="logo" data-ic="lock"></div>
-    <h1>선생님 로그인</h1>
-    <div class="muted">구글 계정으로 로그인해요. 처음 로그인한 계정이 이 사이트의 선생님 계정이 돼요.</div>
-    <div style="display:grid;gap:10px;margin-top:24px">
-      <button class="primary" id="googleBtn">구글 계정으로 로그인</button>
-      <div class="err" id="loginErr"></div>
-    </div>
-    <div class="foot"><a href="index.html">학생 입장 화면</a></div>
-  </div>
+<div class="sign" id="loginView" hidden>
+  <section>
+    <div class="brand big"><img src="img/logo.png" alt="" width="78" height="47"><span class="sc">가림고등학교</span><b>정보</b><span class="te">박근영 선생님</span></div>
+    <h1>관리자 로그인</h1>
+    <button class="btn" id="googleBtn">Google 계정으로 로그인</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </section>
 </div>
 
-<div id="adminView" hidden>
-  <div class="topbar">
-    <span class="title" data-ic="monitor">수업 관리</span>
-    <span class="spacer"></span>
-    <span class="small muted" id="who"></span>
-    <button id="logoutBtn" class="small" data-ic="logout">로그아웃</button>
-  </div>
-  <div class="admin">
-    <div class="card">
-      <div class="row"><span class="sec-title">학생 접속 주소</span><span class="small muted">학생은 이 주소에서 학번·이름·비밀번호로 로그인하고 수업 코드를 입력해요</span></div>
-      <div class="addr" id="addr" style="margin-top:10px"></div>
+<div class="home adm" id="adminView" hidden>
+  <aside class="side">
+    <div class="ws brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
+    <nav class="nav">
+      <button id="navHome" data-ic="home"><span>홈</span></button>
+      <div class="nh">반</div>
+      <div id="classList"></div>
+      <div class="nh">관리</div>
+      <button id="navArch" data-ic="archive"><span>보관처리된 반</span></button>
+      <button id="navAddr" data-ic="globe"><span>접속 주소</span></button>
+    </nav>
+    <div class="live" id="live" hidden></div>
+    <button class="me" id="me"><span class="av">박</span><span id="who"></span></button>
+  </aside>
+  <main class="mid">
+    <header class="hd"><button class="menu" id="menuBtn" data-ic="list" aria-label="메뉴"></button><h1 id="hdT"></h1><div id="hdA"></div></header>
+    <div class="tabs" id="tabs" hidden>
+      <button data-tab="lessons">수업</button><button data-tab="notice">공지</button><button data-tab="task">과제</button>
+      <button data-tab="students">학생</button><button data-tab="book">출석부</button><button data-tab="decks">수업 자료</button>
     </div>
-
-    <div class="card">
-      <div class="row"><span class="sec-title">자리 모니터 주소</span><span class="small muted">자리마다 둔 모니터(노트북)에 선생님 화면만 꽉 차게 띄워요. 출석과는 상관없어요.</span></div>
-      <div id="disp" style="margin-top:10px"></div>
-    </div>
-
-    <div class="admin-grid">
-      <div class="card">
-        <span class="sec-title">반 목록</span>
-        <form id="newClass" class="row" style="margin-top:10px">
-          <input id="newClassName" type="text" placeholder="새 반 이름 (예: 2학년 3반 정보)" style="flex:1" required>
-          <button class="primary">개설</button>
-        </form>
-        <ul class="class-list" id="classList"></ul>
-      </div>
-      <div class="card" id="classPanel"><div class="muted">왼쪽에서 반을 고르거나 새로 개설하세요.</div></div>
-    </div>
-  </div>
+    <div class="pane" id="tabBody"></div>
+  </main>
 </div>
 
 <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/common.js?v=9c6bc2ac"></script>
+<script src="js/common.js?v=d0ad1d0e"></script>
 <script type="module">
 import {
   auth, r, get, set, update, remove, push, onValue, serverTimestamp, waitAuth, googleLogin, ensureTeacher, signOut,
-  skey, normName, newDisplayKey, classLessons, openLesson, closeLesson, deleteLesson, deleteClass, attRows, STATUS, uploadDeck, deleteDeck, PERIODS, schoolYear,
+  skey, normName, newDisplayKey, classLessons, openLesson, closeLesson, deleteLesson, deleteClass, attRows, STATUS, uploadDeck, deleteDeck, PERIODS, schoolYear, INIT_PW,
 } from './js/fb.js';
 import { listAccounts, createAccounts, resetPassword } from './js/accounts.js';
 import { tabPosts } from './js/posts-admin.js';
@@ -68,64 +58,88 @@ import { deleteClassPosts, syncEnroll } from './js/posts.js';
 
 const stBadge = (s) => `<span class="st st-${s}">${STATUS[s]}</span>`;
 let selected = localStorage.getItem('adminClass'), tab = localStorage.getItem('adminTab') || 'lessons';
-let classes = {}, cls = null;
+let classes = {}, cls = null, page = 'home', dispKey = null, current = null;
 
 /* 로그인 */
 async function start() {
   const user = await waitAuth();
   if (user && !user.isAnonymous && await ensureTeacher(user)) return enter(user);
   $('#loginView').hidden = false;
-  if (user && !user.isAnonymous) $('#loginErr').textContent = `${user.email} 계정은 선생님으로 등록되어 있지 않아요.`;
+  if (user && !user.isAnonymous) $('#loginErr').textContent = `${user.email} 계정은 관리자로 등록되어 있지 않습니다.`;
 }
 $('#googleBtn').onclick = async () => {
   $('#loginErr').textContent = '';
   try {
     const user = await googleLogin();
     if (await ensureTeacher(user)) { $('#loginView').hidden = true; enter(user); }
-    else { $('#loginErr').textContent = `${user.email} 계정은 선생님으로 등록되어 있지 않아요.`; await signOut(auth); }
+    else { $('#loginErr').textContent = `${user.email} 계정은 관리자로 등록되어 있지 않습니다.`; await signOut(auth); }
   } catch (er) {
     $('#loginErr').textContent = er.code === 'auth/unauthorized-domain'
-      ? '이 주소가 Firebase 로그인 허용 목록에 없어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 이 주소를 추가해 주세요.'
-      : '로그인하지 못했어요: ' + er.message;
+      ? '허용되지 않은 주소입니다. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 이 주소를 추가하세요.'
+      : '로그인하지 못했습니다: ' + er.message;
   }
 };
-$('#logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
+$('#me').onclick = () => {
+  openModal(`<div class="narrow"><h3>계정</h3><div>${esc(auth.currentUser.email || '')}</div><div class="row"><button id="mClose">닫기</button><button id="logoutBtn">로그아웃</button></div></div>`);
+  $('#mClose').onclick = closeModal;
+  $('#logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
+};
+$('#menuBtn').onclick = (e) => { e.stopPropagation(); $('#adminView').classList.add('open'); };
+document.addEventListener('click', (e) => { if (!e.target.closest('.side') || e.target.closest('.side button')) $('#adminView').classList.remove('open'); });
 function enter(user) {
   $('#adminView').hidden = false;
   $('#who').textContent = user.email || '';
-  $('#addr').innerHTML = `<div class="row"><span class="u" style="flex:1">${esc(SITE_BASE)}</span>
-    <button id="copyAddr">${ic('copy')}복사</button><button id="qrAddr">${ic('qr')}QR</button></div>`;
-  $('#copyAddr').onclick = () => { navigator.clipboard.writeText(SITE_BASE); toast('복사했어요.'); };
-  $('#qrAddr').onclick = () => showQr(SITE_BASE);
   onValue(r('classes'), (s) => { classes = s.val() || {}; renderClasses(); });
-  onValue(r('displayKey'), (s) => renderDisplay(s.val()));
+  onValue(r('displayKey'), (s) => { dispKey = s.val(); if (page === 'addr') showAddr(); });
+  // 진행 중인 수업
+  onValue(r('current'), (s) => {
+    const c = current = s.val(), box = $('#live'); box.hidden = !c; if (page === 'home') showHome(); if (!c) return;
+    box.innerHTML = `<div class="st"><i></i>${esc(c.className)} ${esc(c.period)}교시</div><a class="btn" href="teacher.html?l=${encodeURIComponent(c.lid)}" target="_blank">수업 화면</a>`;
+  });
+}
+
+/* 접속 주소: 학생, 자리 모니터 */
+$('#navAddr').onclick = () => { page = 'addr'; showAddr(); };
+/** 반 화면이 아닌 곳의 제목과 바탕 */
+function head(title, actions = '') { mark(); cls = null; $('#hdT').textContent = title; $('#hdA').innerHTML = actions; $('#tabs').hidden = true; $('#tabBody').className = 'pane addr'; }
+function showAddr() {
+  head('접속 주소');
+  $('#tabBody').innerHTML = `
+    <section><h2>학생</h2><p class="kind">학번, 이름, 비밀번호로 로그인합니다.</p>
+      <div class="row"><span class="url">${esc(SITE_BASE)}/</span><button id="copyAddr">${ic('copy')}복사</button><button id="qrAddr">${ic('qr')}QR 코드</button></div></section>
+    <section><h2>자리 모니터</h2><p class="kind">수업 화면만 전체 화면으로 표시합니다. 출석에는 포함되지 않습니다.</p><div id="disp"></div></section>`;
+  $('#copyAddr').onclick = () => { navigator.clipboard.writeText(SITE_BASE + '/'); toast('복사되었습니다.'); };
+  $('#qrAddr').onclick = () => showQr(SITE_BASE + '/');
+  renderDisplay(dispKey);
+}
+function mark() {   // 왼쪽 메뉴에서 지금 보는 곳
+  $$('#classList button').forEach((b) => b.classList.toggle('on', page === 'class' && b.dataset.id === selected));
+  for (const [id, p] of [['#navHome', 'home'], ['#navArch', 'arch'], ['#navAddr', 'addr']]) $(id).classList.toggle('on', page === p);
 }
 
 /* 자리 모니터 주소 + 바탕화면 아이콘(.bat) */
 const viewUrl = (k) => `${SITE_BASE}/view.html?k=${k}`;
 function renderDisplay(k) {
   if (!k) {
-    $('#disp').innerHTML = `<button class="primary" id="dispMake">${ic('plus')}자리 모니터 주소 만들기</button>`;
+    $('#disp').innerHTML = `<button class="primary" id="dispMake">주소 만들기</button>`;
     $('#dispMake').onclick = () => newDisplayKey().catch((e) => alert(e.message));
     return;
   }
   const url = viewUrl(k);
   $('#disp').innerHTML = `
-    <div class="row"><span class="u" style="flex:1;font-weight:500;font-size:13px">${esc(url)}</span>
-      <button id="dispCopy">${ic('copy')}복사</button>
-      <button class="primary" id="dispBat">${ic('download')}바탕화면 아이콘 받기</button></div>
-    <div class="small muted" style="margin-top:10px;line-height:1.7">
-      ① 자리 노트북마다 <b>바탕화면 아이콘 받기</b>로 받은 파일을 바탕화면에 두세요. 누르면 크롬이 전체 화면으로 열려요. (끌 때: <b>Alt + F4</b>)<br>
-      ② 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.<br>
-      ③ 노트북도 <b>학교 와이파이</b>에 연결하고, 덮개를 닫아도 꺼지지 않게 전원 설정을 바꿔 두세요.<br>
-      ④ 선생님이 수업을 열면 자리 모니터가 그 수업으로 자동으로 바뀌어요.
-    </div>
-    <div style="margin-top:10px"><button class="small danger" id="dispNew">주소 새로 만들기 (예전 주소·아이콘은 안 열림)</button></div>`;
-  $('#dispCopy').onclick = () => { navigator.clipboard.writeText(url); toast('복사했어요.'); };
+    <div class="row"><span class="url">${esc(url)}</span><button id="dispCopy">${ic('copy')}복사</button></div>
+    <ol class="steps">
+      <li>자리 노트북에서 바로가기 파일을 다운로드해 바탕화면에 둡니다. 실행하면 전체 화면으로 열리고, <b>Alt + F4</b>로 종료합니다.</li>
+      <li>처음 실행할 때 'Windows의 PC 보호' 창이 나오면 <b>추가 정보 → 실행</b>을 누릅니다.</li>
+      <li>노트북을 학교 와이파이에 연결하고, 덮개를 닫아도 꺼지지 않도록 전원 설정을 변경합니다.</li>
+      <li>수업을 열면 해당 수업으로 자동 전환됩니다.</li>
+    </ol>
+    <div class="row"><button class="primary" id="dispBat">${ic('download')}바로가기 파일 다운로드</button><button id="dispNew">주소 재발급</button></div>`;
+  $('#dispCopy').onclick = () => { navigator.clipboard.writeText(url); toast('복사되었습니다.'); };
   $('#dispBat').onclick = () => downloadBat(url);
   $('#dispNew').onclick = async () => {
-    if (!confirm('자리 모니터 주소를 새로 만들까요?\n지금 노트북에 깔아 둔 아이콘은 더 이상 열리지 않아서, 새 아이콘을 다시 깔아야 해요.')) return;
-    await newDisplayKey(); toast('새 주소를 만들었어요. 바탕화면 아이콘을 다시 받아 주세요.');
+    if (!confirm('주소를 재발급하시겠습니까?\n기존 주소와 바로가기 파일은 사용할 수 없게 됩니다.')) return;
+    await newDisplayKey(); toast('재발급되었습니다. 바로가기 파일을 다시 다운로드하세요.');
   };
 }
 function downloadBat(url) {
@@ -149,8 +163,7 @@ function downloadBat(url) {
   a.download = '수업화면_자리모니터.bat'; a.click();
 }
 function showQr(url) {
-  openModal(`<div style="text-align:center"><div id="qrBox" style="display:inline-block"></div><div style="font-size:20px;font-weight:700;margin-top:12px;word-break:break-all">${esc(url)}</div>
-    <div style="margin-top:12px"><button id="mClose">닫기</button></div></div>`);
+  openModal(`<div class="narrow"><div id="qrBox"></div><div class="big-url">${esc(url)}</div><div class="row"><button id="mClose">닫기</button></div></div>`);
   $('#mClose').onclick = closeModal;
   if (window.QRCode) new QRCode($('#qrBox'), { text: url, width: 320, height: 320 });
 }
@@ -158,103 +171,139 @@ function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').hidden =
 function closeModal() { $('#modal').hidden = true; }
 $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 
-/* 반 목록 */
+/* 반 목록과 홈(반 카드) */
+const byName = (arch) => Object.keys(classes).filter((id) => !!classes[id].arch === arch).sort((a, b) => classes[a].name.localeCompare(classes[b].name));
+const COLOR = ['#1f5f8b', '#00695c', '#6a4c7d', '#8a4b2a', '#3f5170', '#4d6b2f', '#8c3a55', '#2f6f73'];
+const colorOf = (id) => COLOR[[...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COLOR.length];
 function renderClasses() {
-  const ids = Object.keys(classes).sort((a, b) => classes[a].name.localeCompare(classes[b].name));
-  $('#classList').innerHTML = ids.map((id) => `<li data-id="${id}" class="${id === selected ? 'sel' : ''}"><span class="n">${esc(classes[id].name)}</span></li>`).join('')
-    || '<li class="muted" style="cursor:default">아직 반이 없어요.</li>';
-  $$('#classList li[data-id]').forEach((li) => (li.onclick = () => openClass(li.dataset.id)));
-  if (selected && classes[selected]) { if (!cls || cls.id !== selected) openClass(selected); }
-  else if (ids.length) openClass(ids[0]);
-  else { cls = null; $('#classPanel').innerHTML = '<div class="muted">왼쪽에서 반을 고르거나 새로 개설하세요.</div>'; }
+  $('#classList').innerHTML = byName(false).map((id) => `<button data-id="${id}"><i class="dot" style="background:${colorOf(id)}">${esc([...classes[id].name.replace(/\s/g, '')].slice(-2).join(''))}</i><span>${esc(classes[id].name)}</span></button>`).join('') || '<p>등록된 반이 없습니다.</p>';
+  $$('#classList button').forEach((b) => (b.onclick = () => openClass(b.dataset.id)));
+  mark();
+  if (page === 'home') showHome();
+  else if (page === 'arch') showArch();
+  else if (page === 'class' && !classes[selected]) { page = 'home'; showHome(); }
+  else if (page === 'class' && (!cls || cls.id !== selected)) openClass(selected);
 }
-$('#newClass').onsubmit = async (e) => {
-  e.preventDefault();
+$('#navHome').onclick = () => { page = 'home'; showHome(); };
+$('#navArch').onclick = () => { page = 'arch'; showArch(); };
+async function showHome() {
+  head('홈', `<button class="btn" id="addClass">반 만들기</button>`);
+  $('#addClass').onclick = addClass;
+  const ids = byName(false);
+  if (!ids.length) { $('#tabBody').innerHTML = '<div class="none">등록된 반이 없습니다.</div>'; return; }
+  const [ros, po] = await Promise.all([get(r('rosters')), Promise.all(ids.map((id) => get(r('posts/' + id))))]);
+  if (page !== 'home') return;
+  const rosters = ros.val() || {}, t = Date.now(), day = (ms) => fmtDate(new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  $('#tabBody').innerHTML = `<div class="cards">${ids.map((id, i) => {
+    const due = Object.values(po[i].val() || {}).filter((p) => p.k === 'task' && p.due > t).sort((a, b) => a.due - b.due), on = current && current.cid === id;
+    return `<div class="ccard"><button class="top" data-go="${id}" style="background:${colorOf(id)}"><b>${esc(classes[id].name)}</b><span>학생 ${Object.keys(rosters[id] || {}).length}명</span></button>
+      ${moreMenu(`<button data-ren="${id}">이름 변경</button><button data-arc="${id}">보관처리</button>`)}
+      <div class="mid2">${on ? `<a class="btn primary" href="teacher.html?l=${encodeURIComponent(current.lid)}" target="_blank">수업 화면 (${esc(current.period)}교시 진행 중)</a>` : ''}
+        ${due.slice(0, 2).map((p) => `<button class="due1" data-go="${id}" data-t="task"><span class="kind">${day(p.due)} 마감</span>${esc(p.t)}</button>`).join('') || (on ? '' : '<span class="kind">마감 예정 과제 없음</span>')}</div>
+      <div class="bot"><button data-go="${id}" data-t="lessons">수업</button><button data-go="${id}" data-t="task">과제</button><button data-go="${id}" data-t="book">출석부</button></div></div>`;
+  }).join('')}</div>`;
+  $$('#tabBody [data-go]').forEach((b) => (b.onclick = () => { if (b.dataset.t) tab = b.dataset.t; openClass(b.dataset.go); }));
+  $$('#tabBody [data-ren]').forEach((b) => (b.onclick = () => rename(b.dataset.ren)));
+  $$('#tabBody [data-arc]').forEach((b) => (b.onclick = () => archive(b.dataset.arc)));
+}
+function showArch() {
+  head('보관처리된 반');
+  $('#tabBody').innerHTML = byName(true).map((id) => `<div class="tr">${ic('archive')}<button class="t" data-go="${id}"><b>${esc(classes[id].name)}</b><span class="kind">${new Date(classes[id].arch).toLocaleDateString('ko-KR')} 보관처리</span></button>
+    <button data-res="${id}">복원</button>${moreMenu(`<button class="danger" data-rm="${id}">삭제</button>`)}</div>`).join('') || '<div class="none">보관처리된 반이 없습니다.</div>';
+  $$('#tabBody [data-go]').forEach((b) => (b.onclick = () => openClass(b.dataset.go)));
+  $$('#tabBody [data-res]').forEach((b) => (b.onclick = () => restore(b.dataset.res)));
+  $$('#tabBody [data-rm]').forEach((b) => (b.onclick = async () => {
+    const id = b.dataset.rm;
+    if (!confirm(`'${classes[id].name}' 반을 삭제하시겠습니까?\n학생 명단, 공지, 과제, 수업 자료, 출석 기록이 모두 삭제되며 되돌릴 수 없습니다.`)) return;
+    try { await deleteClassPosts(id); await deleteClass(id); toast('삭제되었습니다.'); } catch (er) { alert(er.message); }
+  }));
+}
+const rename = (id) => askName('이름 변경', classes[id].name, '저장', async (n) => { await update(r('classes/' + id), { name: n }); if (page === 'class') openClass(id); });
+/* 보관처리: 기록은 그대로 두고, 학생 화면과 반 목록에서 숨김. 진행 중인 수업은 종료 */
+async function archive(id) {
+  if (!confirm(`'${classes[id].name}' 반을 보관처리하시겠습니까?\n학생 화면에서 숨겨지고 새 수업과 과제를 만들 수 없습니다. 기록은 유지되며 언제든지 복원할 수 있습니다.`)) return;
+  try {
+    for (const l of await classLessons(id)) if (l.status === 'open') await closeLesson(l.id);
+    const u = { [`classes/${id}/arch`]: serverTimestamp() }, year = classes[id].year;
+    if (year) for (const k of Object.keys((await get(r('rosters/' + id))).val() || {})) u[`enroll/${year}/${k}/${id}`] = null;
+    page = 'home'; await update(r(''), u); toast('보관처리되었습니다.');
+  } catch (er) { alert(er.message); }
+}
+async function restore(id) {
+  try {
+    await update(r('classes/' + id), { arch: null });
+    await syncEnroll(id, classes[id].year, (await get(r('rosters/' + id))).val() || {});
+    toast('복원되었습니다.'); openClass(id);
+  } catch (er) { alert(er.message); }
+}
+/** 이름 한 칸을 묻는 창 */
+function askName(title, value, ok, done) {
+  openModal(`<form class="narrow"><h3>${title}</h3><label>반 이름<input type="text" id="nm" maxlength="40" required></label><div class="err"></div><div class="row"><button type="button" id="mClose">취소</button><button class="primary">${ok}</button></div></form>`);
+  $('#nm').value = value; $('#nm').focus(); $('#mClose').onclick = closeModal;
+  $('#modalBox form').onsubmit = async (e) => {
+    e.preventDefault(); const n = $('#nm').value.trim(); if (!n) return;
+    try { await done(n); closeModal(); } catch (er) { $('#modalBox .err').textContent = er.message; }
+  };
+}
+const addClass = () => askName('반 만들기', '', '만들기', async (name) => {
   const ref = push(r('classes'));
-  selected = ref.key; tab = 'students'; cls = null;
-  await set(ref, { name: $('#newClassName').value.trim(), created: serverTimestamp() });
-  $('#newClassName').value = '';
-};
+  selected = ref.key; tab = 'students'; cls = null; page = 'class';
+  await set(ref, { name, created: serverTimestamp() });
+});
 
 async function openClass(id) {
-  selected = id; localStorage.setItem('adminClass', id);
-  $$('#classList li').forEach((li) => li.classList.toggle('sel', li.dataset.id === id));
+  page = 'class'; selected = id; localStorage.setItem('adminClass', id); mark();
   const roster = (await get(r('rosters/' + id))).val() || {};
+  if (page !== 'class' || selected !== id || !classes[id]) return;
   cls = { id, name: classes[id].name, roster };
-  syncEnroll(id, classes[id].year, roster).catch(() => {});   // 학생이 자기 반의 공지·과제를 찾을 수 있게
-  $('#classPanel').innerHTML = `
-    <div class="row">
-      <h2 style="margin:0">${esc(cls.name)}</h2>
-      <span class="muted">${Object.keys(roster).length}명</span>
-      <button id="renameBtn" class="small">이름 변경</button>
-      <span class="spacer"></span>
-      <button id="deleteBtn" class="danger small">반 삭제</button>
-    </div>
-    <div class="tabs">
-      <button data-tab="lessons">${ic('calendar')}수업</button>
-      <button data-tab="notice">${ic('megaphone')}공지</button>
-      <button data-tab="task">${ic('edit')}과제</button>
-      <button data-tab="book">${ic('list')}출석부</button>
-      <button data-tab="students">${ic('users')}학생 명단</button>
-      <button data-tab="decks">${ic('doc')}자료</button>
-    </div>
-    <div id="tabBody"></div>`;
-  $('#renameBtn').onclick = async () => {
-    const n = prompt('새 반 이름', cls.name); if (!n) return;
-    await update(r('classes/' + id), { name: n.trim() }); cls.name = n.trim(); openClass(id);
-  };
-  $('#deleteBtn').onclick = async () => {
-    if (!confirm(`'${cls.name}' 반을 삭제할까요?\n학생 명단, 공지, 과제, 자료, 출석 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
-    await deleteClassPosts(id); await deleteClass(id); selected = null; cls = null;
-  };
-  $$('.tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+  const arch = !!classes[id].arch;
+  if (!arch) syncEnroll(id, classes[id].year, roster).catch(() => {});   // 학생이 자기 반의 공지·과제를 찾을 수 있게
+  $('#hdT').innerHTML = `${esc(cls.name)}<small>학생 ${Object.keys(roster).length}명</small>`;
+  $('#hdA').innerHTML = arch ? '<span class="tag">보관처리됨</span> <button class="btn w" id="resBtn">복원</button>' : moreMenu('<button id="renameBtn">이름 변경</button><button id="arcBtn">보관처리</button>');
+  $('#tabs').hidden = false; $('#tabBody').className = 'pane' + (arch ? ' arch' : '');
+  if (arch) $('#resBtn').onclick = () => restore(id);
+  else { $('#renameBtn').onclick = () => rename(id); $('#arcBtn').onclick = () => archive(id); }
   showTab(tab);
 }
+$$('#tabs button').forEach((b) => (b.onclick = () => cls && showTab(b.dataset.tab)));
 function showTab(t) {
   tab = t; localStorage.setItem('adminTab', t);
-  $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   ({ lessons: tabLessons, book: tabBook, students: tabStudents, decks: tabDecks, notice: () => posts('notice'), task: () => posts('task') })[t]();
 }
 function posts(kind) {
   const id = cls.id; $('#tabBody').innerHTML = '';
-  tabPosts($('#tabBody'), kind, { cls, classes, isHere: () => cls && cls.id === id && tab === kind }).catch((er) => alert(er.message));
+  tabPosts($('#tabBody'), kind, { cls, classes, isHere: () => page === 'class' && cls && cls.id === id && tab === kind }).catch((er) => alert(er.message));
 }
 async function lessonData(l) {
   const [m, a] = await Promise.all([get(r('members/' + l.id)), get(r('att/' + l.id))]);
   return { members: m.val() || {}, att: a.val() || {} };
 }
 const countOf = (rows) => { const c = { present: 0, late: 0, absent: 0, early: 0 }; rows.forEach((x) => c[x.status]++); return c; };
-const countsHtml = (c) => `${stBadge('present')} ${c.present} ${stBadge('late')} ${c.late} ${stBadge('absent')} ${c.absent}${c.early ? ' ' + stBadge('early') + ' ' + c.early : ''}`;
+const countsHtml = (c) => `출석 ${c.present} · 지각 ${c.late} · 결석 ${c.absent}${c.early ? ` · 조퇴 ${c.early}` : ''}`;
 
-/* 📅 수업 */
+/* 수업 */
 async function tabLessons() {
   const id = cls.id;
   const lessons = (await classLessons(id)).sort((a, b) => (b.date + b.period).localeCompare(a.date + a.period) || b.period - a.period);
   const data = await Promise.all(lessons.map(lessonData));
   const online = await Promise.all(lessons.map((l) => (l.status === 'open' ? get(r('presence/' + l.id)).then((s) => s.size) : 0)));
-  if (!cls || cls.id !== id) return;
+  if (page !== 'class' || !cls || cls.id !== id || tab !== 'lessons') return;
   const per = Array.from({ length: PERIODS }, (_, i) => `<option value="${i + 1}">${i + 1}교시</option>`).join('');
   $('#tabBody').innerHTML = `
-    <form id="openForm" class="row card fillcard">
-      <b>수업 열기</b>
-      <input type="date" id="lDate" value="${todayStr()}" required>
-      <select id="lPeriod">${per}</select>
-      <button class="primary">${ic('play')}수업 열기</button>
-      <span class="small muted">같은 날짜·교시를 다시 열면 출석 기록이 이어져요</span>
+    <form id="openForm" class="tools">
+      <input type="date" id="lDate" value="${todayStr()}" aria-label="날짜" required>
+      <select id="lPeriod" aria-label="교시">${per}</select>
+      <button class="primary">수업 열기</button>
     </form>
-    <div style="display:grid;gap:8px;margin-top:12px">
-      ${lessons.map((l, i) => { const c = countOf(attRows(l, cls.roster, data[i].members, data[i].att)); return `<div class="lesson-row ${l.status}">
-        <span class="when">${fmtDate(l.date)} ${l.period}교시</span>
-        ${l.status === 'open' ? `<span class="code-pill" title="수업 코드">${l.code}</span><span class="small live-dot">진행 중 · 접속 ${online[i]}명</span>` : '<span class="small muted">끝남</span>'}
-        <span class="small">${countsHtml(c)}</span>
-        <span class="spacer"></span>
-        ${l.status === 'open' ? `<a href="teacher.html?l=${l.id}" target="_blank"><button class="primary small">수업 화면</button></a>` : ''}
-        <button class="small" data-att="${l.id}">출석 보기</button>
-        <button class="small" data-memo="${l.id}">${ic('edit')}수업 메모</button>
-        ${l.status === 'open' ? `<button class="small" data-close="${l.id}">종료</button>` : `<button class="small" data-reopen="${l.date}|${l.period}">다시 열기</button>`}
-        <button class="small danger" data-ldel="${l.id}">삭제</button>
-        <div class="memo-view" data-mv="${l.id}" ${l.memo ? '' : 'hidden'} title="누르면 고치기">${esc(l.memo || '')}</div>
-      </div>`; }).join('') || '<div class="muted">아직 연 수업이 없어요. 위에서 날짜와 교시를 고르고 수업을 여세요.</div>'}
+    <div>
+      ${lessons.map((l, i) => { const c = countOf(attRows(l, cls.roster, data[i].members, data[i].att)), on = l.status === 'open'; return `<div class="tr">${ic('calendar')}
+        <button class="t" data-att="${l.id}"><b>${fmtDate(l.date)} ${l.period}교시</b><span class="kind">${countsHtml(c)}</span></button>
+        ${on ? `<span class="kind">수업 코드 <span class="code">${l.code}</span></span><span class="tag g on">진행 중 · 접속 ${online[i]}명</span>
+          <a class="btn primary" href="teacher.html?l=${l.id}" target="_blank">수업 화면</a><button data-close="${l.id}">종료</button>` : ''}
+        ${moreMenu(`<button data-att="${l.id}">출석</button><button data-memo="${l.id}">수업 메모</button>${on ? '' : `<button data-reopen="${l.date}|${l.period}">다시 열기</button>`}<button class="danger" data-ldel="${l.id}">삭제</button>`)}
+        <div class="memo-view" data-mv="${l.id}" ${l.memo ? '' : 'hidden'} title="수정">${esc(l.memo || '')}</div>
+      </div>`; }).join('') || '<div class="none">수업 기록이 없습니다.</div>'}
     </div>`;
   // 지금 시각에 맞는 교시를 미리 골라 둠 (보통 시간표: 8:40, 9:40, 10:40, 11:40, 13:30, 14:30, 15:30 시작)
   const START = [520, 580, 640, 700, 810, 870, 930];
@@ -264,11 +313,11 @@ async function tabLessons() {
   $('#openForm').onsubmit = (e) => { e.preventDefault(); startLesson($('#lDate').value, +$('#lPeriod').value, lessons); };
   $$('[data-reopen]').forEach((b) => (b.onclick = () => { const [d, p] = b.dataset.reopen.split('|'); startLesson(d, +p, lessons); }));
   $$('[data-close]').forEach((b) => (b.onclick = async () => {
-    if (!confirm('이 수업을 끝낼까요? 접속한 학생은 모두 나가져요.')) return;
+    if (!confirm('수업을 종료하시겠습니까? 접속 중인 학생은 모두 퇴장합니다.')) return;
     await closeLesson(b.dataset.close); tabLessons();
   }));
   $$('[data-ldel]').forEach((b) => (b.onclick = async () => {
-    if (!confirm('이 수업과 출석 기록을 삭제할까요? 되돌릴 수 없어요.')) return;
+    if (!confirm('수업과 출석 기록을 삭제하시겠습니까? 되돌릴 수 없습니다.')) return;
     await deleteLesson(b.dataset.ldel); tabLessons();
   }));
   $$('[data-att]').forEach((b) => (b.onclick = () => showAttendance(b.dataset.att)));
@@ -279,15 +328,15 @@ async function tabLessons() {
     const open = row.querySelector('.memo-edit');
     if (open) { open.querySelector('textarea').focus(); return; }
     const box = document.createElement('div'); box.className = 'memo-edit';
-    box.innerHTML = `<textarea rows="3" placeholder="예) 3단원 2절 p.45까지 / 다음 시간: 실습 2번부터"></textarea>
+    box.innerHTML = `<textarea rows="3" placeholder="진도, 다음 수업 내용"></textarea>
       <div class="row"><button class="primary small" data-ms>저장</button><button class="small" data-mc>취소</button><span class="small muted">Ctrl+Enter 저장</span></div>`;
     row.appendChild(box); view.hidden = true;
     const ta = box.querySelector('textarea'); ta.value = memoOf[lid]; ta.focus();
     const close = () => { box.parentNode.removeChild(box); view.textContent = memoOf[lid]; view.hidden = !memoOf[lid]; };
     const save = async () => {
       const v = ta.value.trim().slice(0, 2000);
-      try { await set(r(`lessons/${lid}/memo`), v || null); memoOf[lid] = v; close(); toast(v ? '메모를 저장했어요' : '메모를 지웠어요'); }
-      catch (er) { alert('저장하지 못했어요: ' + er.message); }
+      try { await set(r(`lessons/${lid}/memo`), v || null); memoOf[lid] = v; close(); toast(v ? '저장되었습니다.' : '삭제되었습니다.'); }
+      catch (er) { alert('저장하지 못했습니다: ' + er.message); }
     };
     box.querySelector('[data-ms]').onclick = save;
     box.querySelector('[data-mc]').onclick = close;
@@ -299,7 +348,7 @@ async function tabLessons() {
 async function startLesson(date, period, lessons) {
   const open = lessons.find((l) => l.status === 'open');
   if (open && !(open.date === date && open.period === period)
-      && !confirm(`${fmtDate(open.date)} ${open.period}교시 수업이 진행 중이에요. 그 수업을 끝내고 새 수업을 열까요?`)) return;
+      && !confirm(`${fmtDate(open.date)} ${open.period}교시 수업이 진행 중입니다. 종료하고 새 수업을 여시겠습니까?`)) return;
   const w = window.open('about:blank', '_blank');
   try {
     const lid = await openLesson(cls.id, cls.name, date, period);
@@ -318,17 +367,17 @@ async function showAttendance(lid) {
       ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${x.manual === k ? 'selected' : ''}>${v}</option>`).join('')}
     </select>`;
   openModal(`
-    <div class="row"><h3 style="margin:0">${esc(cls.name)} · ${fmtDate(l.date)} ${l.period}교시</h3>
-      <span class="small muted">${l.status === 'open' ? '진행 중' : '끝남'} · 연 시각 ${fmtTime(l.openedAt)}</span>
+    <div class="row"><h3>${esc(cls.name)} · ${fmtDate(l.date)} ${l.period}교시</h3>
+      <span class="small muted">${l.status === 'open' ? '진행 중' : '종료'} · 시작 ${fmtTime(l.openedAt)}</span>
       <span class="spacer"></span><button id="mClose">닫기</button></div>
-    <div class="row small" style="margin:10px 0">수업을 연 뒤 <input type="number" id="lateMin" value="${l.lateMin ?? 10}" min="0" max="60" style="width:64px"> 분이 지나 처음 들어오면 지각
+    <div class="row small" style="margin:10px 0">지각 기준: 수업 시작 후 <input type="number" id="lateMin" value="${l.lateMin ?? 10}" min="0" max="60" style="width:64px"> 분
       <button class="small" id="lateSave">적용</button><span class="spacer"></span>${countsHtml(c)}</div>
-    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>출석</th><th>처음 접속</th><th>시청 시간</th><th>이탈</th></tr></thead><tbody>
+    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>출석</th><th>입장</th><th>시청 시간</th><th>이탈</th></tr></thead><tbody>
       ${rows.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${stBadge(x.status)} ${opt(x)}</td>
         <td>${fmtTime(x.first)}</td><td>${x.first ? fmtDur(x.activeMs) + (x.ratio != null ? ` <span class="muted small">(${Math.round(x.ratio * 100)}%)</span>` : '') : ''}</td>
-        <td>${x.away ? x.away + '회' : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">학생 명단이 비어 있어요.</td></tr>'}
+        <td>${x.away ? x.away + '회' : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">등록된 학생이 없습니다.</td></tr>'}
     </tbody></table>
-    <div class="small muted" style="margin-top:8px">시청 시간 = 수업 화면을 실제로 보고 있던 시간 (다른 탭·창으로 나간 시간 제외). 수업 화면(선생님)이 열려 있는 동안 기록돼요.</div>`);
+    <div class="small muted" style="margin-top:8px">시청 시간은 다른 탭이나 창으로 이동한 시간을 제외하며, 선생님의 수업 화면이 열려 있는 동안 기록됩니다.</div>`);
   $('#mClose').onclick = closeModal;
   $$('#modalBox select[data-sid]').forEach((s) => (s.onchange = async () => {
     await update(r(`att/${lid}/${skey(s.dataset.sid)}`), { manual: s.value || null });
@@ -340,25 +389,25 @@ async function showAttendance(lid) {
   };
 }
 
-/* 📋 출석부 */
+/* 출석부 */
 async function tabBook() {
   const id = cls.id;
   const lessons = (await classLessons(id)).sort((a, b) => a.date.localeCompare(b.date) || a.period - b.period);
   const data = await Promise.all(lessons.map(lessonData));
-  if (!cls || cls.id !== id) return;
-  if (!lessons.length) { $('#tabBody').innerHTML = '<div class="muted">아직 수업 기록이 없어요.</div>'; return; }
+  if (page !== 'class' || !cls || cls.id !== id || tab !== 'book') return;
+  if (!lessons.length) { $('#tabBody').innerHTML = '<div class="none">수업 기록이 없습니다.</div>'; return; }
   const students = Object.values(cls.roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   const cells = lessons.map((l, i) => Object.fromEntries(attRows(l, cls.roster, data[i].members, data[i].att).map((x) => [x.id, x.status])));
   const short = { present: '○', late: '지', absent: '✕', early: '조' };
   const tot = (sid) => { const t = { present: 0, late: 0, absent: 0, early: 0 }; cells.forEach((c) => t[c[sid]]++); return t; };
   $('#tabBody').innerHTML = `
-    <div class="row" style="margin-bottom:8px"><span class="small muted">○ 출석 · 지 지각 · ✕ 결석 · 조 조퇴 — 칸을 누르면 그 수업 출석을 볼 수 있어요</span>
-      <span class="spacer"></span><button id="csvBtn">${ic('download')}엑셀(CSV) 내려받기</button></div>
+    <div class="row" style="margin-bottom:8px"><span class="small muted">○ 출석 · 지 지각 · ✕ 결석 · 조 조퇴</span>
+      <span class="spacer"></span><button id="csvBtn">${ic('download')}CSV 다운로드</button></div>
     <div class="book-wrap"><table class="book">
-      <thead><tr><th>학번</th><th>이름</th>${lessons.map((l) => `<th data-l="${l.id}" style="cursor:pointer">${fmtDate(l.date)}<br>${l.period}교시</th>`).join('')}
+      <thead><tr><th>학번</th><th>이름</th>${lessons.map((l) => `<th data-l="${l.id}">${fmtDate(l.date)}<br>${l.period}교시</th>`).join('')}
         <th>출석</th><th>지각</th><th>결석</th><th>조퇴</th></tr></thead>
       <tbody>${students.map((s) => { const t = tot(s.sid); return `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td>
-        ${lessons.map((l, i) => { const v = cells[i][s.sid]; return `<td class="c-${v}" data-l="${l.id}" style="cursor:pointer">${short[v]}</td>`; }).join('')}
+        ${lessons.map((l, i) => { const v = cells[i][s.sid]; return `<td class="c-${v}" data-l="${l.id}">${short[v]}</td>`; }).join('')}
         <td>${t.present}</td><td>${t.late}</td><td>${t.absent}</td><td>${t.early}</td></tr>`; }).join('')}</tbody>
     </table></div>`;
   $$('#tabBody [data-l]').forEach((el) => (el.onclick = () => showAttendance(el.dataset.l)));
@@ -372,55 +421,55 @@ async function tabBook() {
   };
 }
 
-/* 👥 학생 명단 */
+/* 학생 */
 async function tabStudents() {
   const id = cls.id;
   const list = Object.values(cls.roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   const accounts = await listAccounts();
-  if (!cls || cls.id !== id || tab !== 'students') return;
+  if (page !== 'class' || !cls || cls.id !== id || tab !== 'students') return;
   const y0 = schoolYear(), year = (classes[id] && classes[id].year) || y0;
   const accOf = (sid, y = year) => accounts.find((a) => a.sid === String(sid) && a.year === y);
   const none = list.filter((s) => !accOf(s.sid));
   const accHtml = (s) => {
     const a = accOf(s.sid);
-    if (!a) return '<span class="muted">없음</span>';
-    return `${a.must ? '첫 비밀번호 안 바꿈' : '사용 중'} <button class="small" data-reset="${esc(s.sid)}">비밀번호 초기화</button>`;
+    return a ? `<span class="tag ${a.must ? '' : 'g'}">${a.must ? '초기 비밀번호' : '사용 중'}</span>${a.agree ? ` <span class="small muted">개인정보 동의 ${new Date(a.agree.at).toLocaleDateString('ko-KR')}</span>` : ''}` : '<span class="tag">계정 없음</span>';
   };
   $('#tabBody').innerHTML = `
-    <div><span class="sec-title">학생 등록</span> <span class="small muted">한 줄에 "학번 이름". 엑셀에서 두 열을 복사해 붙여 넣어도 돼요.</span></div>
-    <textarea class="bulk" id="bulk" placeholder="20301 김민준&#10;20302 이서연"></textarea>
-    <div class="row"><button class="primary" id="addBtn">등록</button></div>
-    <div class="row" style="margin-top:18px"><span class="sec-title">로그인 계정</span>
-      <select id="accYear" title="학년도">${[y0, y0 + 1].map((y) => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}학년도</option>`).join('')}</select>
-      <button class="primary" id="accMake" ${none.length ? '' : 'disabled'}>${ic('users')}계정 만들기 (${none.length}명)</button>
-      <span class="small muted" id="accMsg">${list.length && !none.length ? '모든 학생에게 계정이 있어요' : ''}</span></div>
-    <table class="stu-table" style="margin-top:12px"><thead><tr><th>학번</th><th>이름</th><th>계정</th><th></th></tr></thead><tbody>
-    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td class="small">${accHtml(s)}</td><td style="text-align:right"><button class="small danger" data-del="${esc(s.sid)}">삭제</button></td></tr>`).join('')
-      || '<tr><td colspan="4" class="muted">등록된 학생이 없어요.</td></tr>'}
-    </tbody></table>`;
+    <div class="tools"><button class="${list.length ? '' : 'primary'}" id="addStu">${ic('plus')}학생 추가</button>
+      ${none.length ? `<button class="primary" id="accMake">계정 만들기 (${none.length}명)</button>` : ''}
+      <span class="small muted" id="accMsg">초기 비밀번호 ${INIT_PW}</span><span class="spacer"></span>
+      <select id="accYear" aria-label="학년도">${[y0, y0 + 1].map((y) => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}학년도</option>`).join('')}</select></div>
+    ${list.length ? `<table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>계정</th><th></th></tr></thead><tbody>
+    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td>${accHtml(s)}</td><td>${moreMenu(`${accOf(s.sid) ? `<button data-reset="${esc(s.sid)}">비밀번호 초기화</button>` : ''}<button class="danger" data-del="${esc(s.sid)}">명단에서 삭제</button>`)}</td></tr>`).join('')}
+    </tbody></table>` : '<div class="none">등록된 학생이 없습니다.</div>'}`;
   // 이 반의 학년도. 계정의 학년도와 같아야 학생이 수업에 들어올 수 있음(보안 규칙)
   const setYear = async (y) => { await update(r('classes/' + id), { year: y }); classes[id] = { ...classes[id], year: y }; await syncEnroll(id, y, cls.roster); };
   $('#accYear').onchange = async () => { try { await setYear(+$('#accYear').value); tabStudents(); } catch (er) { alert(er.message); } };
-  $('#accMake').onclick = async () => {
+  if (none.length) $('#accMake').onclick = async () => {
     const btn = $('#accMake'); btn.disabled = true;
     let made = [];
     try {
       const res = await createAccounts(none, year, (m) => { if ($('#accMsg')) $('#accMsg').textContent = m; });
       made = res.made;
       await setYear(year);
-      if (res.failed.length) alert(`${res.failed.length}명은 만들지 못했어요. 다시 누르면 남은 학생만 만들어요.\n\n${res.failed[0].why}`);
+      if (res.failed.length) alert(`${res.failed.length}명의 계정을 만들지 못했습니다. 다시 누르면 남은 학생의 계정만 만듭니다.\n\n${res.failed[0].why}`);
     } catch (er) { alert(er.message); }
     await tabStudents();
-    if (made.length) showPasswords(made);
+    if (made.length) toast(`계정 ${made.length}개를 만들었습니다. 초기 비밀번호는 ${INIT_PW}입니다.`, 5000);
   };
   $$('[data-reset]').forEach((b) => (b.onclick = async () => {
     const s = list.find((x) => String(x.sid) === b.dataset.reset), a = accOf(b.dataset.reset);
-    if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 초기화할까요?\n지금 비밀번호로는 더 이상 로그인할 수 없어요.`)) return;
+    if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 ${INIT_PW}로 초기화하시겠습니까?\n다음 로그인 시 새 비밀번호로 변경해야 합니다.`)) return;
     b.disabled = true;
-    try { const pw = await resetPassword(a.uid); await tabStudents(); showPasswords([{ sid: s.sid, name: s.name, pw }]); }
+    try { await resetPassword(a.uid); await tabStudents(); toast(`${s.name} 학생의 비밀번호가 ${INIT_PW}로 초기화되었습니다.`, 5000); }
     catch (er) { alert(er.message); b.disabled = false; }
   }));
-  $('#addBtn').onclick = async () => {
+  $('#addStu').onclick = () => {
+    openModal(`<div class="narrow"><h3>학생 추가</h3><label>학번과 이름을 한 줄에 한 명씩 입력하세요. 엑셀에서 복사해 붙여넣을 수 있습니다.
+      <textarea id="bulk" rows="10" placeholder="20301 김민준&#10;20302 이서연"></textarea></label><div class="row"><button id="mClose">취소</button><button class="primary" id="addBtn">추가</button></div></div>`);
+    $('#mClose').onclick = closeModal; $('#addBtn').onclick = addStudents; $('#bulk').focus();
+  };
+  const addStudents = async () => {
     const u = {}, skipped = []; let n = 0;
     for (const raw of $('#bulk').value.split(/\r?\n/)) {
       const line = raw.trim(); if (!line) continue;
@@ -432,7 +481,7 @@ async function tabStudents() {
       const sid = nums[0];
       u[`rosters/${id}/${skey(sid)}`] = { sid, name, n: normName(name) }; n++;
     }
-    if (!n) { alert('등록할 줄을 찾지 못했어요.\n한 줄에 "학번 이름" 모양으로 넣어 주세요. (예: 20301 김민준)'); return; }
+    if (!n) { alert('학번과 이름을 찾지 못했습니다.\n한 줄에 한 명씩 입력하세요. (예: 20301 김민준)'); return; }
     // 이미 계정이 있는 학생의 이름을 고치면 계정 이름도 같이 고침 (다르면 로그인이 안 됨)
     const renamed = [];
     for (const [k, v] of Object.entries(u)) {
@@ -441,59 +490,36 @@ async function tabStudents() {
     }
     try {
       await update(r(''), u);
-      if (renamed.length) alert('이름이 바뀐 학생이 있어요.\n' + renamed.join('\n') + '\n\n오타를 고친 것이 아니라 다른 학생이 그 학번을 쓰게 된 거라면 비밀번호를 꼭 초기화해 주세요.');
-    } catch (er) { alert('저장하지 못했어요: ' + er.message); return; }
-    toast(`${n}명 등록했어요.` + (skipped.length ? ` (건너뛴 줄 ${skipped.length}개)` : ''));
-    if (skipped.length) alert('이 줄들은 학번이나 이름을 찾지 못해 건너뛰었어요:\n\n' + skipped.slice(0, 20).join('\n'));
+      if (renamed.length) alert('이름이 변경된 학생이 있습니다.\n' + renamed.join('\n') + '\n\n다른 학생이 이 학번을 사용하게 된 경우 비밀번호를 초기화하세요.');
+    } catch (er) { alert('저장하지 못했습니다: ' + er.message); return; }
+    closeModal(); toast(`${n}명이 추가되었습니다.`);
+    if (skipped.length) alert('학번이나 이름을 찾지 못해 제외된 줄:\n\n' + skipped.slice(0, 20).join('\n'));
     openClass(id);
   };
   $$('[data-del]').forEach((b) => (b.onclick = async () => {
-    if (!confirm(b.dataset.del + ' 학생을 명단에서 삭제할까요?')) return;
+    if (!confirm(b.dataset.del + ' 학생을 명단에서 삭제하시겠습니까?')) return;
     await update(r(''), { [`rosters/${id}/${skey(b.dataset.del)}`]: null, [`enroll/${year}/${skey(b.dataset.del)}/${id}`]: null }); openClass(id);
   }));
 }
 
-/* 새로 만든 첫 비밀번호: 이 창에서만 한 번 보여 줌 (어디에도 저장하지 않음) */
-function showPasswords(rows) {
-  openModal(`
-    <div class="row"><h3 style="margin:0">첫 비밀번호 (${rows.length}명)</h3><span class="spacer"></span>
-      <button class="small" id="pwCsv">${ic('download')}엑셀(CSV) 내려받기</button><button class="small" id="mClose">닫기</button></div>
-    <div class="small muted" style="margin:10px 0;line-height:1.6">이 창을 닫으면 <b>다시 볼 수 없어요.</b> 학생에게 각자 자기 것만 알려 주세요. 학생이 처음 로그인하면 새 비밀번호로 바꿔요.</div>
-    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>첫 비밀번호</th></tr></thead><tbody>
-      ${rows.map((x) => `<tr><td>${esc(x.sid)}</td><td>${esc(x.name)}</td><td style="font-family:Consolas,monospace;font-size:16px">${esc(x.pw)}</td></tr>`).join('')}
-    </tbody></table>`);
-  let saved = false;
-  const close = () => { if (saved || confirm('닫으면 비밀번호를 다시 볼 수 없어요. 닫을까요?')) { $('#modal').onclick = old; closeModal(); } };
-  const old = $('#modal').onclick;
-  $('#modal').onclick = (e) => { if (e.target.id === 'modal') close(); };
-  $('#mClose').onclick = close;
-  $('#pwCsv').onclick = () => {
-    const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
-    const csv = '\ufeff' + [['학번', '이름', '첫 비밀번호'], ...rows.map((x) => [x.sid, x.name, x.pw])].map((l) => l.map(q).join(',')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `첫비밀번호_${cls.name}_${todayStr()}.csv`; a.click(); saved = true;
-  };
-}
-
-/* 📄 자료 */
+/* 수업 자료 */
 async function tabDecks() {
   const id = cls.id;
   const decks = (await get(r('decks/' + id))).val() || {};
+  if (page !== 'class' || !cls || cls.id !== id || tab !== 'decks') return;
   $('#tabBody').innerHTML = `
-    <div class="row"><button class="primary" id="upBtn">${ic('upload')}자료 올리기 (PDF·이미지)</button><input type="file" id="upIn" accept=".pdf,image/*,.ppt,.pptx" multiple hidden>
-      <span class="small" id="upMsg"></span></div>
-    <div class="small muted" style="margin-top:6px">PPT는 PowerPoint에서 <b>파일 → 다른 이름으로 저장 → PDF</b>로 저장한 뒤 올려 주세요.</div>
-    <ul style="margin:10px 0 0;padding-left:18px">${Object.entries(decks).map(([did, d]) => `<li style="margin:4px 0">${esc(d.name)} <span class="muted small">${d.pages.length}장</span>
-      <button class="small danger" data-deck="${did}">삭제</button></li>`).join('') || '<li class="muted">없음</li>'}</ul>`;
+    <div class="tools"><button class="primary" id="upBtn">${ic('upload')}자료 업로드</button><input type="file" id="upIn" accept=".pdf,image/*,.ppt,.pptx" multiple hidden>
+      <span class="small muted" id="upMsg">PDF, 이미지. PowerPoint 파일은 PDF로 저장해 업로드하세요.</span></div>
+    <div>${Object.entries(decks).map(([did, d]) => `<div class="tr">${ic('doc')}<span class="t">${esc(d.name)}<span class="kind">${d.pages.length}쪽</span></span>${moreMenu(`<button class="danger" data-deck="${did}">삭제</button>`)}</div>`).join('') || '<div class="none">업로드한 자료가 없습니다.</div>'}</div>`;
   $('#upBtn').onclick = () => $('#upIn').click();
   $('#upIn').onchange = async () => {
     const files = [...$('#upIn').files]; if (!files.length) return;
     $('#upBtn').disabled = true;
-    try { const d = await uploadDeck(id, files, (m) => ($('#upMsg').textContent = m)); toast(`${d.pages.length}장 올렸어요.`); tabDecks(); }
+    try { const d = await uploadDeck(id, files, (m) => ($('#upMsg').textContent = m)); toast('업로드되었습니다.'); tabDecks(); }
     catch (er) { $('#upMsg').textContent = er.message; $('#upBtn').disabled = false; }
   };
   $$('[data-deck]').forEach((b) => (b.onclick = async () => {
-    if (!confirm('이 자료를 삭제할까요?')) return;
+    if (!confirm('자료를 삭제하시겠습니까?')) return;
     await deleteDeck(id, b.dataset.deck); tabDecks();
   }));
 }

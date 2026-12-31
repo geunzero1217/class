@@ -25,7 +25,7 @@ export function mountViewer({ lid, cid, uid, stage, onStatus = () => {} }) {
     renderView(stage, st, deck, false, { videoReady, relay, slide });
     const sharing = st.mode === 'screen' && !!st.sharing;
     if (sharing && relay && !relayGot) stage.show('msg', '선생님 화면 사진을 받는 중…<br><span class="small">영상 연결이 안 돼서 사진으로 보여 드려요</span>');
-    else if (sharing && !relay && !videoReady && rtcFail) stage.show('msg', '선생님 화면에 연결하지 못했어요<br><b>학교 와이파이</b>에 연결했는지 확인해 주세요<br><span class="small">자동으로 계속 다시 시도하고 있어요</span>');
+    else if (sharing && !relay && !videoReady && rtcFail) stage.show('msg', '선생님 화면에 연결하지 못했습니다<br><b>학교 와이파이</b> 연결을 확인하세요<br><span class="small">자동으로 다시 연결하는 중입니다</span>');
     onStatus({ sharing, relay, relayGot, videoReady, rtcFail });
   }
 

@@ -48,6 +48,7 @@ export const skey = (sid) => 's' + sid;          // 학번을 키로 쓸 때 앞
 export const schoolYear = (d = new Date()) => (d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1);   // 3월에 시작
 export const studentEmail = (year, sid) => `y${year}-${String(sid).trim().toLowerCase()}@student.invalid`;
 export const isStudentUser = (u) => !!u && !u.isAnonymous && u.providerData.some((p) => p.providerId === 'password');
+export const INIT_PW = '12345678';   // 새 계정과 초기화한 계정의 비밀번호. 이걸로 로그인하면 바로 바꿔야 함 (선생님이 정함)
 const LOGIN_FAIL = '학번, 이름 또는 비밀번호가 올바르지 않습니다.';
 export const myAccount = async (uid) => { try { return (await get(r('accounts/' + uid))).val(); } catch (_) { return null; } };
 export async function studentLogin(sid, name, pw) {
@@ -69,6 +70,8 @@ export async function studentLogin(sid, name, pw) {
   }
   throw new Error(LOGIN_FAIL);
 }
+/** 개인정보 수집·이용 동의 기록. 규칙: 동의가 있어야 '비밀번호를 바꿔야 함' 표시를 지울 수 있음 */
+export const saveAgree = (uid, v) => set(r(`accounts/${uid}/agree`), { v, at: serverTimestamp() });
 /** 비밀번호 바꾸기 (첫 로그인이면 '바꿔야 함' 표시도 지움) */
 export async function changeMyPassword(pw) {
   await updatePassword(auth.currentUser, pw);
@@ -94,7 +97,7 @@ export async function ensureTeacher(user) {
 function randCode() { return String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); }
 async function freeCode() {
   for (let i = 0; i < 20; i++) { const c = randCode(); if (!(await get(r('codes/' + c))).exists()) return c; }
-  throw new Error('수업 코드를 만들지 못했어요. 다시 시도해 주세요.');
+  throw new Error('수업 코드를 만들지 못했습니다. 다시 시도하세요.');
 }
 export async function classLessons(cid) {
   const v = (await get(query(r('lessons'), orderByChild('cid'), equalTo(cid)))).val() || {};
@@ -182,7 +185,7 @@ const SLIDE_W = 1600, SLIDE_Q = 0.75;
 function canvasToJpeg(c) { return c.toDataURL('image/jpeg', SLIDE_Q); }
 async function pdfPages(file, onProgress) {
   const pdfjs = window.pdfjsLib;
-  if (!pdfjs) throw new Error('PDF 프로그램(pdf.js)을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+  if (!pdfjs) throw new Error('PDF를 처리하지 못했습니다. 인터넷 연결을 확인하세요.');
   pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   const out = [];
@@ -211,17 +214,17 @@ async function imagePage(file) {
 /** 파일 하나 → 자료(deck). 이미지는 여러 장 한꺼번에 골라도 하나의 자료로 묶음 */
 export async function uploadDeck(cid, files, onProgress) {
   files = [...files];
-  if (!files.length) throw new Error('파일이 없어요.');
+  if (!files.length) throw new Error('파일이 없습니다.');
   if (files.some((f) => /\.(pptx?|ppsx?|key|odp)$/i.test(f.name))) {
-    throw new Error('PPT는 바로 올릴 수 없어요. PowerPoint에서 [파일 → 다른 이름으로 저장 → PDF]로 저장한 뒤 PDF를 올려 주세요.');
+    throw new Error('PowerPoint 파일은 업로드할 수 없습니다. PDF로 저장한 후 업로드하세요.');
   }
   let pages = [];
   for (const f of files) {
     if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') pages = pages.concat(await pdfPages(f, onProgress));
     else if (f.type.startsWith('image/')) { pages.push(await imagePage(f)); onProgress && onProgress(`변환 중 ${pages.length}장`); }
-    else throw new Error(`${f.name}: PDF나 이미지만 올릴 수 있어요.`);
+    else throw new Error(`${f.name}: PDF와 이미지 파일만 업로드할 수 있습니다.`);
   }
-  if (!pages.length) throw new Error('슬라이드가 없어요.');
+  if (!pages.length) throw new Error('슬라이드가 없습니다.');
   const did = push(r('decks/' + cid)).key;
   for (let i = 0; i < pages.length; i++) {
     await set(r(`slides/${did}/p${i}`), pages[i].d);

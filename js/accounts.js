@@ -4,7 +4,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, signInWithPopup, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { firebaseConfig } from './firebase-config.js';
-import { EMU, PROJECT, r, get, set, update, serverTimestamp, normName, studentEmail } from './fb.js';
+import { EMU, PROJECT, r, get, set, update, serverTimestamp, normName, studentEmail, INIT_PW } from './fb.js';
 
 const API = (EMU ? 'http://127.0.0.1:9099/' : 'https://') + 'identitytoolkit.googleapis.com/v1/projects/' + PROJECT + '/accounts';
 let token = null, tokenUntil = 0, tokenApp = null;
@@ -19,8 +19,8 @@ async function adminToken() {
   let res;
   try { res = await signInWithPopup(tokenApp, p); }
   catch (er) {
-    throw new Error(er.code === 'auth/popup-blocked' ? '팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용하고 다시 눌러 주세요.'
-      : er.code === 'auth/popup-closed-by-user' || er.code === 'auth/cancelled-popup-request' ? '구글 확인 창이 닫혔어요. 다시 눌러 주세요.' : '구글 확인을 하지 못했어요: ' + er.message);
+    throw new Error(er.code === 'auth/popup-blocked' ? '팝업이 차단되었습니다. 주소창 오른쪽에서 팝업을 허용한 후 다시 시도하세요.'
+      : er.code === 'auth/popup-closed-by-user' || er.code === 'auth/cancelled-popup-request' ? 'Google 로그인 창이 닫혔습니다. 다시 시도하세요.' : 'Google 로그인에 실패했습니다: ' + er.message);
   }
   token = GoogleAuthProvider.credentialFromResult(res).accessToken; tokenUntil = Date.now() + 50 * 60000;
   return token;
@@ -31,16 +31,10 @@ async function call(path, body) {
   const v = await res.json().catch(() => ({}));
   if (res.ok) return v;
   const code = (v.error && v.error.message) || String(res.status);
-  if (res.status === 401 || res.status === 403) { token = null; throw new Error('이 구글 계정으로는 학생 계정을 관리할 수 없어요. Firebase 프로젝트를 만든 구글 계정을 골라 주세요.\n(' + code + ')'); }
+  if (res.status === 401 || res.status === 403) { token = null; throw new Error('이 Google 계정에는 학생 계정을 관리할 권한이 없습니다. Firebase 프로젝트를 만든 계정을 선택하세요.\n(' + code + ')'); }
   const er = new Error(code); er.code = code; throw er;
 }
 
-/** 헷갈리는 글자(0 o 1 l i)를 뺀 무작위 8글자 */
-export function randomPassword() {
-  const A = 'abcdefghjkmnpqrstuvwxyz23456789', out = [];
-  while (out.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && out.length < 8) out.push(A[b % 31]);
-  return out.join('');
-}
 export async function listAccounts() {
   const v = (await get(r('accounts'))).val() || {};
   return Object.entries(v).map(([uid, a]) => ({ uid, ...a }));
@@ -48,7 +42,7 @@ export async function listAccounts() {
 const setPw = (localId, password) => call(':update', { localId, password, validSince: String(Math.floor(Date.now() / 1000)) });
 
 async function createOne(s, year) {
-  const email = studentEmail(year, s.sid), pw = randomPassword();
+  const email = studentEmail(year, s.sid), pw = INIT_PW;
   let uid;
   try { uid = (await call('', { email, password: pw })).localId; }
   catch (er) {
@@ -59,7 +53,7 @@ async function createOne(s, year) {
     uid = found[0].localId; await setPw(uid, pw);
   }
   await set(r('accounts/' + uid), { sid: String(s.sid), name: s.name, n: normName(s.name), year, must: true, at: serverTimestamp() });
-  return { sid: s.sid, name: s.name, pw };
+  return { sid: s.sid, name: s.name };
 }
 /** 학생 여러 명의 계정을 한꺼번에 만든다. 일부가 실패해도 만든 것은 돌려준다 */
 export async function createAccounts(students, year, onProgress) {
@@ -78,9 +72,9 @@ export async function createAccounts(students, year, onProgress) {
   made.sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   return { made, failed };
 }
+/** 비밀번호를 처음 값으로 되돌림. 다음 로그인 때 바꿔야 함 */
 export async function resetPassword(uid) {
-  const pw = randomPassword();
+  await adminToken();
   await update(r('accounts/' + uid), { must: true });
-  await setPw(uid, pw);
-  return pw;
+  await setPw(uid, INIT_PW);
 }

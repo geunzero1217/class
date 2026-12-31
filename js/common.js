@@ -196,6 +196,8 @@ function ago(ms) {
 }
 /* 아이콘 (직접 그린 선 아이콘, 24×24). HTML: <i data-ic="pen"></i>  /  JS 문자열: ic('pen') */
 const ICONS = {
+  archive: '<path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   megaphone: '<path d="M4 10v4h3l7 4V6l-7 4zM18 9.5a4 4 0 0 1 0 5"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -247,6 +249,10 @@ function paintIcons(root = document) {
   $$('[data-ic]', root).forEach((el) => { if (!el.querySelector(':scope > svg.ic')) el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); });
 }
 paintIcons();
+
+/** 줄 끝의 더보기(점 세 개) 메뉴. 바깥이나 항목을 누르면 닫힘 */
+const moreMenu = (items) => `<details class="mn"><summary aria-label="더보기" title="더보기">${ic('more')}</summary><div>${items}</div></details>`;
+document.addEventListener('click', (e) => $$('details.mn[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.mn div')) d.open = false; }));
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const fmtDate = (d) => { const t = new Date(d + 'T00:00:00'); return `${d.slice(5).replace('-', '/')}(${DOW[t.getDay()]})`; };

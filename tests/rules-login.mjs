@@ -59,6 +59,14 @@ await no('자기 이름 바꾸기', 'PUT', `accounts/${a.localId}/n`, T(a), '나
 await no('자기 계정 지우기', 'DELETE', `accounts/${a.localId}`, T(a));
 await no('스스로 만든 계정이 등록하기', 'PUT', `accounts/${self.localId}`, T(self), acc('90101', '가'));
 await no('must 를 다른 값으로', 'PUT', `accounts/${m.localId}/must`, T(m), 'x');
+await no('동의 없이 must 지우기', 'DELETE', `accounts/${m.localId}/must`, T(m));
+const AG = { v: 1, at: { '.sv': 'timestamp' } };
+await no('남의 동의 적기', 'PUT', `accounts/${m.localId}/agree`, T(a), AG);
+await no('등록 안 된 계정이 동의 적기', 'PUT', `accounts/${self.localId}/agree`, T(self), AG);
+await no('동의 시각 속이기', 'PUT', `accounts/${m.localId}/agree`, T(m), { v: 1, at: 1 });
+await no('동의에 다른 값 넣기', 'PUT', `accounts/${m.localId}/agree`, T(m), { ...AG, x: 1 });
+await can('내 동의 적기', 'PUT', `accounts/${m.localId}/agree`, T(m), AG);
+await no('동의 지우기', 'DELETE', `accounts/${m.localId}/agree`, T(m));
 await can('비밀번호 바꾼 뒤 must 지우기', 'DELETE', `accounts/${m.localId}/must`, T(m));
 await no('남의 must 지우기', 'DELETE', `accounts/${m.localId}/must`, T(a));
 await no('학생이 선생님 되기', 'PUT', `teachers/${a.localId}`, T(a), { email: 'x' });

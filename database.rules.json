@@ -177,7 +177,14 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "must": {
-          ".write": "auth != null && auth.uid === $uid && !newData.exists()"
+          ".write": "auth != null && auth.uid === $uid && !newData.exists() && root.child('accounts').child($uid).child('agree').exists()"
+        },
+        "agree": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && root.child('accounts').child($uid).child('sid').exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['v', 'at'])",
+          "v": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
+          "at": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": "false" }
         }
       }
     },

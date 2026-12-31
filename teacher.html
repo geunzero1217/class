@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>수업 진행</title>
-<link rel="stylesheet" href="css/style.css?v=9c6bc2ac">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css?v=d0ad1d0e">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=d0ad1d0e","./js/fb.js":"./js/fb.js?v=d0ad1d0e","./js/files-student.js":"./js/files-student.js?v=d0ad1d0e","./js/files-teacher.js":"./js/files-teacher.js?v=d0ad1d0e","./js/firebase-config.js":"./js/firebase-config.js?v=d0ad1d0e","./js/folder.js":"./js/folder.js?v=d0ad1d0e","./js/home.js":"./js/home.js?v=d0ad1d0e","./js/p2p.js":"./js/p2p.js?v=d0ad1d0e","./js/posts-admin.js":"./js/posts-admin.js?v=d0ad1d0e","./js/posts.js":"./js/posts.js?v=d0ad1d0e","./js/privacy.js":"./js/privacy.js?v=d0ad1d0e","./js/viewer.js":"./js/viewer.js?v=d0ad1d0e"}}</script>
 </head>
 <body>
 <div class="app">
@@ -22,10 +23,10 @@
     </span>
     <span class="spacer"></span>
     <button id="sendFileBtn" data-ic="clip" title="고른 파일을 이 수업의 학생들에게 보내요 (학생 화면 위쪽에 내려받기 버튼이 생겨요)">파일 보내기</button>
-    <button id="collectBtn" data-ic="download" title="학생이 파일을 내면 내 컴퓨터 폴더에 반/날짜 교시/학번 이름으로 저절로 정리돼요">자료 받기</button>
+    <button id="collectBtn" data-ic="download" title="학생이 제출한 파일을 내 컴퓨터 폴더에 저장">자료 받기</button>
     <input id="sendIn" type="file" multiple hidden>
     <button id="pipBtn" data-ic="pin" title="PowerPoint 등 다른 프로그램 위에도 떠 있는 작은 학생 현황 창">학생 현황 창</button>
-    <button id="endBtn" class="danger" data-ic="stop" title="수업을 끝내고 출석을 마감해요">수업 종료</button>
+    <button id="endBtn" class="danger" data-ic="stop" title="수업 종료 및 출석 마감">수업 종료</button>
   </div>
   <div class="code-big" id="codeBig" hidden>
     <div>
@@ -34,18 +35,18 @@
       <div class="lbl" style="margin-top:30px">수업 코드</div>
       <div class="c" id="cbCode"></div>
       <div class="qr" id="cbQr"></div>
-      <div class="close">아무 곳이나 누르면 닫혀요</div>
+      <div class="close">화면을 누르면 닫힙니다</div>
     </div>
   </div>
   <div class="code-big" id="endedView" hidden>
-    <div><div style="font-size:34px;font-weight:700;letter-spacing:-0.02em" id="endedMsg">수업이 끝났어요</div>
+    <div><div style="font-size:34px;font-weight:700;letter-spacing:-0.02em" id="endedMsg">수업이 종료되었습니다</div>
       <div style="margin-top:22px"><a href="admin.html"><button class="primary" style="padding:14px 22px;font-size:16px">관리 화면으로 (출석 확인)</button></a></div></div>
   </div>
 
   <div class="layout">
     <main id="main">
       <div class="subbar">
-        <div class="grp" data-for="wait"><span class="muted">학생 화면에 "수업 화면을 준비 중입니다"가 보여요.</span></div>
+        <div class="grp" data-for="wait"><span class="muted">학생 화면에 "수업 화면을 준비 중입니다"가 표시됩니다.</span></div>
         <div class="grp" data-for="slides">
           <select id="deckSel" style="max-width:260px"></select>
           <button id="uploadBtn" data-ic="upload">자료 올리기</button>
@@ -61,7 +62,7 @@
             <input id="urlIn" type="text" placeholder="https://… 보여 줄 웹페이지 주소" style="flex:1;min-width:200px">
             <button class="primary">열기</button>
           </form>
-          <span class="small muted">화면 안에 안 열리는 사이트는 화면 공유(탭)를 쓰세요</span>
+          <span class="small muted">열리지 않는 사이트는 화면 공유를 사용하세요</span>
         </div>
         <div class="grp" data-for="screen">
           <button id="shareBtn" class="primary" data-ic="play">화면 공유 시작</button>
@@ -102,8 +103,8 @@
       <div class="mini" id="mini" title="클릭하면 접기/펴기"></div>
       <div class="pip-hint" id="pipHint" hidden>
         <button id="pipHintBtn" data-ic="pin">학생 현황 창 띄우기</button>
-        <div class="txt">다른 프로그램을 시연하는 동안에도 화면 위에 작게 떠 있어서<br>이탈한 학생을 바로 볼 수 있어요.</div>
-        <div class="txt warn"><b>전체 화면</b>을 공유하면 이 작은 창도 학생 화면에 보여요.<br>학생 이름이 보이는 게 싫으면 화면 구석(공유 안 하는 모니터)에 두세요.</div>
+        <div class="txt">다른 프로그램을 사용하는 동안에도 학생 현황이 화면 위에 표시됩니다.</div>
+        <div class="txt warn"><b>전체 화면</b>을 공유하면 이 창도 학생 화면에 표시됩니다.<br>공유하지 않는 모니터로 옮기세요.</div>
         <button id="pipHintX" class="x" data-ic="x" title="닫기"></button>
       </div>
     </main>
@@ -112,7 +113,7 @@
       <div class="roster-head">
         <div class="counts" id="counts"></div>
         <div class="small muted" id="dispInfo" hidden></div>
-        <button id="pracBtn" class="prac-btn" data-ic="tool" title="학생들이 실습하러 다른 프로그램으로 가도 이탈로 세지 않아요">실습 모드 켜기</button>
+        <button id="pracBtn" class="prac-btn" data-ic="tool" title="이탈 횟수를 기록하지 않음">실습 모드 켜기</button>
         <div class="sent-files" id="handBox" hidden></div>
         <div class="sent-files" id="sentFiles" hidden></div>
         <div class="roster-opts">
@@ -126,7 +127,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/common.js?v=9c6bc2ac"></script>
+<script src="js/common.js?v=d0ad1d0e"></script>
 <script type="module">
 import {
   r, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved, serverTimestamp,
@@ -138,7 +139,7 @@ const lid = new URLSearchParams(location.search).get('l');
 const user = await waitAuth();
 if (!lid || !user || user.isAnonymous || !(await ensureTeacher(user))) { location.replace('admin.html'); throw new Error('로그인 필요'); }
 const les = (await get(r('lessons/' + lid))).val();
-if (!les) { alert('수업을 찾을 수 없어요.'); location.replace('admin.html'); throw new Error('수업 없음'); }
+if (!les) { alert('수업을 찾을 수 없습니다.'); location.replace('admin.html'); throw new Error('수업 없음'); }
 const cid = les.cid;
 $('#className').textContent = `${les.className} · ${fmtDate(les.date)} ${les.period}교시`;
 $('#codePill').textContent = les.code || '------';
@@ -151,10 +152,10 @@ let lastPtr = 0, ptrTimer = null;
 function showEnded(msg) {
   if (ended) return; ended = true;
   if (stream) stopShare();
-  $('#endedMsg').textContent = msg || '수업이 끝났어요';
+  $('#endedMsg').textContent = msg || '수업이 종료되었습니다';
   $('#endedView').hidden = false; document.title = '수업 끝';
 }
-if (les.status !== 'open') showEnded('이미 끝난 수업이에요');
+if (les.status !== 'open') showEnded('이미 종료된 수업입니다');
 else setCurrent(lid, les);   // 자리 모니터가 이 수업을 따라오게
 onValue(r(`lessons/${lid}/status`), (s) => { if (s.val() !== 'open') showEnded(); });
 onValue(r('.info/connected'), (s) => {
@@ -231,7 +232,7 @@ $('#fileIn').onchange = async () => {
   try {
     const deck = await uploadDeck(cid, files, (m) => ($('#uploadMsg').textContent = m));
     setState({ mode: 'slides', deckId: deck.id, page: 0 });
-    $('#uploadMsg').textContent = `${deck.pages.length}장 올렸어요`;
+    $('#uploadMsg').textContent = `${deck.pages.length}쪽 업로드 완료`;
     setTimeout(() => ($('#uploadMsg').textContent = ''), 4000);
   } catch (er) { $('#uploadMsg').textContent = er.message; }
   finally { $('#uploadBtn').disabled = false; }
@@ -303,7 +304,7 @@ function sendPointer(p) {
 }
 live.addEventListener('pointerdown', (e) => {
   if (tool === 'select') return;
-  if (!key) { toast('대기 화면에는 필기할 수 없어요.'); return; }
+  if (!key) { toast('대기 화면에는 필기할 수 없습니다.'); return; }
   e.preventDefault(); live.setPointerCapture(e.pointerId);
   const p = pos(e);
   if (tool === 'pen' || tool === 'hl') {
@@ -339,13 +340,13 @@ function undo() {
       it.clear.forEach(([id, s]) => { stage.ink.strokes.set(id, s); u[`ink/${lid}/${key}/${id}`] = { t: s.t, c: s.c, s: s.s, p: encPts(s.pts), done: true }; });
       stage.ink.renderAll();
       update(r(''), u).catch((e) => toast('복구 실패: ' + e.message));
-      toast('지운 필기를 다시 살렸어요'); return;
+      toast('필기가 복구되었습니다.'); return;
     }
     if (it.key === key && stage.ink.strokes.has(it.id)) {
       myStack.splice(i, 1); stage.ink.remove(it.id); remove(r(`ink/${lid}/${key}/${it.id}`)).catch(() => {}); return;
     }
   }
-  toast('되돌릴 필기가 없어요.');
+  toast('되돌릴 필기가 없습니다.');
 }
 $('#undoBtn').onclick = undo;
 $('#clearBtn').onclick = () => {
@@ -354,7 +355,7 @@ $('#clearBtn').onclick = () => {
   const saved = [...stage.ink.strokes].filter(([, s]) => s.done);
   if (saved.length) myStack.push({ key, clear: saved });
   stage.ink.clear(); remove(r(`ink/${lid}/${key}`)).catch(() => {});
-  toast('모두 지웠어요 · 실수였다면 되돌리기(Ctrl+Z)', 4000);
+  toast('모두 삭제되었습니다. 되돌리기: Ctrl+Z', 4000);
 };
 
 /* 전체 화면 / 단축키 */
@@ -388,9 +389,9 @@ function shareClick() {
   openPip(true);
 }
 async function startShare() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert('이 브라우저는 화면 공유를 지원하지 않아요. PC의 Chrome이나 Edge를 써 주세요.'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert('이 브라우저는 화면 공유를 지원하지 않습니다. PC의 Chrome이나 Edge를 써 주세요.'); return; }
   try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false }); }
-  catch (_) { toast('화면 공유를 취소했어요.'); applyLocal(); return; }
+  catch (_) { toast('화면 공유가 취소되었습니다.'); applyLocal(); return; }
   const track = stream.getVideoTracks()[0];
   try { track.contentHint = 'detail'; } catch (_) { /* */ }
   track.onended = stopShare;
@@ -426,8 +427,8 @@ $('#micBtn').onclick = async () => {
   try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     s.getTracks().forEach((t) => t.stop()); micOk = true; $('#micBtn').hidden = true;
-    toast('설정했어요. 학생들은 자동으로 다시 연결을 시도해요. (마이크 소리는 쓰지 않아요)', 5000);
-  } catch (_) { toast('마이크 권한이 허용되지 않았어요. 주소창 왼쪽 자물쇠 → 마이크 → 허용', 5000); }
+    toast('설정되었습니다. 학생 기기가 자동으로 다시 연결합니다. 마이크 소리는 전송되지 않습니다.', 5000);
+  } catch (_) { toast('마이크 권한이 허용되지 않았습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용', 5000); }
 };
 $('#stopShareBtn').onclick = stopShare;
 
@@ -550,7 +551,7 @@ ticker.onmessage = async () => {
     relayBytes += d.length * Math.max(1, relayWant);
     if (relayBytes > RELAY_LIMIT) {   // 무료 사용량 보호: 이 수업에서 사진 전송 그만
       relayCapped = true; stopRelay(); updateShareInfo();
-      toast(`사진 전송이 ${Math.round(RELAY_LIMIT / 1e6)}MB를 넘어 멈췄어요 (영상으로 보는 학생은 그대로)`, 6000);
+      toast(`사진 전송이 ${Math.round(RELAY_LIMIT / 1e6)}MB를 넘어 중지되었습니다. 영상으로 보는 학생은 계속 볼 수 있습니다.`, 6000);
       return;
     }
     await set(r(`relay/${lid}/frame`), { d, t: serverTimestamp() });
@@ -638,7 +639,7 @@ function rosterItems(list) {
     <span class="dot"></span>
     <span class="nm"><b>${esc(s.name)}</b> <span class="muted small">${esc(s.id)}</span>${s.att === 'late' ? ' <span class="st st-late">지각</span>' : ''}${s.away ? `<span class="badge" title="이탈 횟수">${s.away}</span>` : ''}${s.hand ? ` <span class="st st-present" title="낸 파일 수">냄 ${s.hand}</span>` : ''}</span>
     <span class="meta">${LABEL[s.state]}${s.since && s.state !== 'none' ? `<br>${ago(t - s.since)} 전` : ''}</span>
-  </div>`).join('') || '<div class="muted small" style="padding:10px">등록된 학생이 없어요.<br>관리 화면에서 학생을 등록하세요.</div>';
+  </div>`).join('') || '<div class="muted small" style="padding:10px">등록된 학생이 없습니다.</div>';
 }
 function renderRoster() {
   const list = rosterList(); const { c, html } = countsHtml(list);
@@ -660,9 +661,9 @@ function renderPip(list) {
   const on = seats.filter((s) => s.state === 'active').length;
   box.classList.toggle('prac', !!st.practice);
   box.innerHTML = `<div class="pv-head"><span class="pv-c on"><i></i>${on}</span><span class="pv-c off"><i></i>${seats.length - on}</span><span class="pv-sp"></span><span class="pv-all">${seats.length}명${dispN ? ` · 모니터 ${dispN}` : ''}</span>
-    <button class="pv-prac${st.practice ? ' on' : ''}" title="실습 모드: 학생이 다른 프로그램으로 가도 이탈로 세지 않아요">${st.practice ? '실습 중 · 끄기' : '실습 모드'}</button></div>
+    <button class="pv-prac${st.practice ? ' on' : ''}" title="이탈 횟수를 기록하지 않음">${st.practice ? '실습 중 · 끄기' : '실습 모드'}</button></div>
     <div class="pv-grid">${seats.map((s) => `<span class="pv-n ${s.state === 'active' ? 'on' : 'off'}${flashIds.has(s.id) ? ' flash' : ''}">${esc(s.name)}</span>`).join('')
-    || '<span class="pv-empty">등록된 학생이 없어요</span>'}</div>`;
+    || '<span class="pv-empty">등록된 학생이 없습니다</span>'}</div>`;
   d.title = st.practice ? '실습 중' : `보는 중 ${on} / ${seats.length}`;
 }
 setInterval(renderRoster, 10000);
@@ -670,11 +671,11 @@ $('#optSort').onchange = renderRoster;
 /* 실습 모드: 학생이 따라 하려고 다른 프로그램으로 가도 이탈 횟수를 세지 않음 (학생 화면에도 '실습 시간' 안내) */
 function togglePractice() {
   setState({ practice: !st.practice });
-  toast(st.practice ? '실습 모드: 학생이 다른 창으로 가도 이탈로 세지 않아요' : '실습 모드를 껐어요. 이제부터 다시 이탈을 세요');
+  toast(st.practice ? '실습 모드가 켜졌습니다. 이탈 횟수를 기록하지 않습니다.' : '실습 모드가 꺼졌습니다.');
   renderRoster();
 }
 $('#pracBtn').onclick = togglePractice;
-$('#resetCnt').onclick = (e) => { e.preventDefault(); Object.values(meta).forEach((m) => (m.shown = 0)); renderRoster(); toast('화면의 이탈 표시만 0으로 했어요 (출석 기록은 그대로).'); };
+$('#resetCnt').onclick = (e) => { e.preventDefault(); Object.values(meta).forEach((m) => (m.shown = 0)); renderRoster(); toast('이탈 표시가 초기화되었습니다. 출석 기록은 유지됩니다.'); };
 
 /* 📌 다른 프로그램 위에 떠 있는 학생 목록 창 */
 // auto = 화면 공유 시작과 함께 자동으로 여는 경우 (항상 위에 뜨는 창을 못 만들면 조용히 넘어가고 안내만 띄움)
@@ -687,7 +688,7 @@ async function openPip(auto = false) {
   $('#pipHint').hidden = true;
   if (!w) {
     w = window.open('', 'rosterPip', 'width=300,height=190');
-    if (!w) { alert('팝업이 차단되었어요. 주소창 오른쪽에서 팝업을 허용해 주세요.'); return false; }
+    if (!w) { alert('팝업이 차단되었습니다. 주소창 오른쪽에서 팝업을 허용하세요.'); return false; }
     w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><title>학생 현황</title><body></body>'); w.document.close();
   }
   const link = w.document.createElement('link'); link.rel = 'stylesheet'; link.href = document.querySelector('link[href^="css/style.css"]').href;
@@ -724,7 +725,7 @@ $('#codePill').onclick = () => {
 };
 $('#codeBig').onclick = () => ($('#codeBig').hidden = true);
 $('#endBtn').onclick = async () => {
-  if (!confirm((filesUi.active() ? '아직 주고받는 파일이 있어요. 지금 끝내면 그 파일은 끊겨요.\n\n' : '') + '수업을 끝낼까요?\n출석이 마감되고 학생들은 모두 나가져요.')) return;
+  if (!confirm((filesUi.active() ? '전송 중인 파일이 있습니다. 종료하면 전송이 중단됩니다.\n\n' : '') + '수업을 종료하시겠습니까?\n출석이 마감되고 학생은 모두 퇴장합니다.')) return;
   try {
     // 지금 시청 중인 시간까지 확정해서 저장한 뒤 종료
     const t = now(), u = {};

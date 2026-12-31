@@ -18,19 +18,19 @@ export function mountTeacherFiles({ lid, les, el, memberOf, total, setCollect, o
     await set(r(`handin/${lid}/${uid}/${meta.id}`), { name, size: meta.size, t: serverTimestamp() });
   }
   function refuse(uid, m) {
-    if (!memberOf(uid)) return '이 수업의 학생이 아니에요';
-    if (typeof m.id !== 'string' || !/^[\w-]{1,40}$/.test(m.id) || typeof m.name !== 'string' || !Number.isInteger(m.size) || m.size < 1) return '파일 정보가 잘못됐어요';
-    if (m.size > FILE_MAX) return `${FILE_MAX / MB}MB보다 큰 파일은 받을 수 없어요`;
-    if (isRunnable(m.name)) return '이 종류의 파일은 받을 수 없어요';
-    if (!on || !base) return '지금은 자료를 받지 않고 있어요';
+    if (!memberOf(uid)) return '이 수업의 학생이 아닙니다';
+    if (typeof m.id !== 'string' || !/^[\w-]{1,40}$/.test(m.id) || typeof m.name !== 'string' || !Number.isInteger(m.size) || m.size < 1) return '파일 정보가 올바르지 않습니다';
+    if (m.size > FILE_MAX) return `${FILE_MAX / MB}MB 이하의 파일만 제출할 수 있습니다`;
+    if (isRunnable(m.name)) return '제출할 수 없는 파일 형식입니다';
+    if (!on || !base) return '현재 파일을 제출할 수 없습니다';
     return null;
   }
   function saveFailed(er) {
     if (['NotAllowedError', 'NotFoundError', 'QuotaExceededError'].includes(er.name)) {
-      stop(); toast(er.name === 'QuotaExceededError' ? '디스크 공간이 부족해서 자료 받기를 멈췄어요' : '폴더에 저장할 수 없어서 자료 받기를 멈췄어요. [자료 받기]를 다시 눌러 주세요.', 8000);
-      return '선생님 컴퓨터에 저장하지 못했어요. 선생님께 말해 주세요';
+      stop(); toast(er.name === 'QuotaExceededError' ? '디스크 공간이 부족하여 자료 받기를 중지했습니다' : '폴더에 저장할 수 없어 자료 받기를 중지했습니다. [자료 받기]를 다시 누르세요.', 8000);
+      return '저장하지 못했습니다. 선생님께 문의하세요';
     }
-    return '저장하지 못했어요. 다시 내 주세요';
+    return '저장하지 못했습니다. 다시 제출하세요';
   }
   const done = (uid, id) => !!(hands[uid] && hands[uid][id]);
 
@@ -54,12 +54,12 @@ export function mountTeacherFiles({ lid, les, el, memberOf, total, setCollect, o
     slowBusy.add(uid + m.id);
     await slot();
     try {
-      const why = refuse(uid, m) || (m.size > FALLBACK_MAX || !(m.n >= 1 && m.n <= 9) ? '파일 정보가 잘못됐어요' : null);
+      const why = refuse(uid, m) || (m.size > FALLBACK_MAX || !(m.n >= 1 && m.n <= 9) ? '파일 정보가 올바르지 않습니다' : null);
       if (why && !done(uid, m.id)) { await set(r(`handmeta/${lid}/${uid}/err`), why); return; }
       if (!done(uid, m.id)) {
         const v = (await get(r(`handdata/${lid}/${uid}`))).val() || {};
         const parts = Array.from({ length: m.n }, (_, i) => fromB64(v['c' + i]));
-        if (parts.reduce((a, b) => a + b.length, 0) !== m.size) { await set(r(`handmeta/${lid}/${uid}/err`), '파일이 다 오지 않았어요. 다시 내 주세요'); return; }
+        if (parts.reduce((a, b) => a + b.length, 0) !== m.size) { await set(r(`handmeta/${lid}/${uid}/err`), '전송이 완료되지 않았습니다. 다시 제출하세요'); return; }
         await save(uid, m, async (write) => { for (const p of parts) await write(p); });
       }
       await update(r(''), { [`handmeta/${lid}/${uid}`]: null, [`handdata/${lid}/${uid}`]: null });
@@ -72,7 +72,7 @@ export function mountTeacherFiles({ lid, les, el, memberOf, total, setCollect, o
     if (isEnded()) return;
     const h = await openFolder(pickNew, base); if (!h) return;
     base = h; on = true; await setCollect(true); render();
-    toast(`자료 받기를 켰어요. '${h.name}' 폴더에 저장돼요.`, 4000);
+    toast(`자료 받기를 시작했습니다. 저장 폴더: ${h.name}`, 4000);
   }
   function stop() { on = false; setCollect(false); render(); }
   el.collectBtn.onclick = () => (on ? stop() : start(false));
@@ -100,21 +100,21 @@ export function mountTeacherFiles({ lid, les, el, memberOf, total, setCollect, o
   async function sendFiles(list) {
     if (isEnded()) return;
     for (const f of list) {
-      if (f.size > FILE_MAX) { toast(`${f.name}: ${FILE_MAX / MB}MB보다 큰 파일은 보낼 수 없어요`, 5000); continue; }
-      if (!f.size) { toast(`${f.name}: 빈 파일이에요`, 5000); continue; }
+      if (f.size > FILE_MAX) { toast(`${f.name}: ${FILE_MAX / MB}MB 이하의 파일만 보낼 수 있습니다`, 5000); continue; }
+      if (!f.size) { toast(`${f.name}: 빈 파일입니다`, 5000); continue; }
       try {
         const fid = push(r('files/' + lid)).key;
         await kvPut(fkey(fid), f);
         await set(r(`files/${lid}/${fid}`), { name: f.name, size: f.size, type: f.type || '', t: serverTimestamp() });
-        toast(`보냈어요: ${f.name}`);
-      } catch (er) { toast('보내지 못했어요: ' + er.message, 5000); }
+        toast(`전송됨: ${f.name}`);
+      } catch (er) { toast('보내지 못했습니다: ' + er.message, 5000); }
     }
   }
   el.sendBtn.onclick = () => el.sendIn.click();
   el.sendIn.onchange = () => { const l = [...el.sendIn.files]; el.sendIn.value = ''; if (l.length) sendFiles(l); };
-  const LOST = '선생님이 파일을 다시 보내야 해요';
+  const LOST = '파일을 다시 보내야 합니다';
   async function onGet(uid, w, m) {
-    if (!memberOf(uid)) return w.send({ k: 'no', why: '이 수업의 학생이 아니에요' });
+    if (!memberOf(uid)) return w.send({ k: 'no', why: '이 수업의 학생이 아닙니다' });
     const f = sent[m.fid] && await kvGet(fkey(m.fid)).catch(() => null);
     if (!f) return w.send({ k: 'no', why: LOST });
     await slot(() => w.send({ k: 'wait' }));

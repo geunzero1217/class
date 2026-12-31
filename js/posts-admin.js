@@ -10,7 +10,7 @@ const local = (ms) => { const d = new Date(ms - new Date(ms).getTimezoneOffset()
 
 /** 바깥을 눌러도 안 닫히는 창 (쓰던 글이 사라지지 않게) */
 function sheet(html, onClose) {
-  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
+  const m = document.createElement('div'); m.className = 'modal full'; m.innerHTML = `<div class="box">${html}</div>`;
   document.body.appendChild(m);
   const close = () => { m.remove(); onClose && onClose(); };
   return { el: m.firstChild, close };
@@ -25,14 +25,14 @@ export async function tabPosts(box, kind, { cls, classes, isHere }) {
   if (!isHere()) return;
   const total = Object.keys(cls.roster).length;
   box.innerHTML = `
-    <div class="row"><button class="primary" data-new>${ic('plus')}${NAME[kind]} 작성</button>
-      ${classes[cid] && classes[cid].year ? '' : '<span class="small" style="color:var(--red-ink)">이 반은 학생 계정이 없습니다. [학생 명단]에서 계정을 먼저 만드세요.</span>'}</div>
-    <div style="display:grid;gap:8px;margin-top:12px">${ids.map((id) => {
+    <div class="tools"><button class="primary" data-new>${ic('plus')}${NAME[kind]} 작성</button>
+      ${classes[cid] && classes[cid].year ? '' : '<span class="small red">학생 계정이 없습니다. [학생]에서 계정을 먼저 만드세요.</span>'}</div>
+    <div>${ids.map((id) => {
       const p = all[id], n = doneSids(cls.roster, subs[id]).size, files = Object.keys(p.files || {}).length;
-      return `<div class="lesson-row"><span style="flex:1;min-width:180px"><b>${esc(p.t)}</b><div class="small muted">${when(p.at)} 등록${files ? ` · 첨부 ${files}개` : ''}${kind === 'task' ? ` · ${p.due ? when(p.due) + ' 마감' : '마감 없음'}` : ''}</div></span>
-        ${kind === 'task' ? `<button class="small primary" data-view="${id}">제출 현황 ${n}/${total}</button>` : ''}
-        <button class="small" data-edit="${id}">수정</button><button class="small danger" data-del="${id}">삭제</button></div>`;
-    }).join('') || `<div class="muted">등록된 ${NAME[kind]}가 없습니다.</div>`}</div>`;
+      return `<div class="tr">${ic(kind === 'task' ? 'edit' : 'megaphone')}<button class="t" data-${kind === 'task' ? 'view' : 'edit'}="${id}"><b>${esc(p.t)}</b><span class="kind">${when(p.at)}${files ? ` · 첨부 ${files}개` : ''}${kind === 'task' ? ` · ${p.due ? when(p.due) + ' 마감' : '마감 없음'}` : ''}</span></button>
+        ${kind === 'task' ? `<button data-view="${id}">제출 ${n}/${total}</button>` : ''}
+        ${moreMenu(`<button data-edit="${id}">수정</button><button class="danger" data-del="${id}">삭제</button>`)}</div>`;
+    }).join('') || `<div class="none">등록된 ${NAME[kind]}가 없습니다.</div>`}</div>`;
   box.querySelector('[data-new]').onclick = () => compose(kind, null, null, { cid, classes }, again);
   $$('[data-edit]', box).forEach((b) => (b.onclick = () => compose(kind, b.dataset.edit, all[b.dataset.edit], { cid, classes }, again)));
   $$('[data-view]', box).forEach((b) => (b.onclick = () => showSubs(cls, b.dataset.view, all[b.dataset.view], again)));
@@ -50,18 +50,20 @@ const doneSids = (roster, subs) => new Set(Object.values(subs || {}).filter((s) 
 function compose(kind, pid, post, { cid, classes }, done) {
   const p = post || { t: '', b: '', files: {} }, keep = { ...(p.files || {}) }; let add = [], busy = false;
   const [dd, dt] = p.due ? local(p.due) : ['', '23:59'];
-  const others = Object.keys(classes).sort((a, b) => classes[a].name.localeCompare(classes[b].name));
+  const others = Object.keys(classes).filter((id) => !classes[id].arch).sort((a, b) => classes[a].name.localeCompare(classes[b].name));
   const s = sheet(`
-    <h3 style="margin:0 0 14px">${NAME[kind]} ${pid ? '수정' : '작성'}</h3>
     <form class="compose">
-      <label>제목<input type="text" name="t" maxlength="100" required></label>
-      <label>내용<textarea name="b" rows="8" maxlength="10000"></textarea></label>
-      ${kind === 'task' ? `<div class="row"><label>마감일<input type="date" name="dd" value="${dd}"></label><label>마감 시각<input type="time" name="dt" value="${dt}"></label>
-        <label class="ck"><input type="checkbox" name="late" ${!pid || p.late ? 'checked' : ''}>마감 후 제출 허용</label></div>` : ''}
-      <div><button type="button" data-file>${ic('clip')}파일 첨부</button> <span class="small muted">파일당 ${ATT_MAX / 1e6}MB 이하</span><input type="file" multiple hidden><div data-files></div></div>
-      ${pid ? '' : `<fieldset><legend>대상 반</legend>${others.map((id) => `<label class="ck"><input type="checkbox" name="cid" value="${id}" ${id === cid ? 'checked' : ''}>${esc(classes[id].name)}</label>`).join('')}</fieldset>`}
-      <div class="err"></div>
-      <div class="row"><span class="spacer"></span><button type="button" data-x>취소</button><button class="primary" data-ok>${pid ? '저장' : '게시'}</button></div>
+      <div class="fh"><button type="button" class="xb" data-x aria-label="닫기">${ic('x')}</button><h3>${NAME[kind]}</h3><span class="spacer"></span><button class="primary" data-ok>${pid ? '저장' : kind === 'task' ? '과제 만들기' : '게시'}</button></div>
+      <div class="fb"><div class="fm">
+        <div class="err" role="alert"></div>
+        <label>제목<input type="text" name="t" maxlength="100" required></label>
+        <label>${kind === 'task' ? '안내' : '내용'}<textarea name="b" rows="10" maxlength="10000"></textarea></label>
+        <div><button type="button" data-file>${ic('clip')}파일 첨부</button> <span class="small muted">파일당 ${ATT_MAX / 1e6}MB 이하</span><input type="file" multiple hidden><div data-files></div></div>
+      </div><div class="fs">
+        ${pid ? '' : `<fieldset><legend>대상</legend>${others.map((id) => `<label class="ck"><input type="checkbox" name="cid" value="${id}" ${id === cid ? 'checked' : ''}>${esc(classes[id].name)}</label>`).join('')}</fieldset>`}
+        ${kind === 'task' ? `<label>기한<input type="date" name="dd" value="${dd}"></label><label>시간<input type="time" name="dt" value="${dt}"></label>
+        <label class="ck"><input type="checkbox" name="late" ${!pid || p.late ? 'checked' : ''}>기한 후 제출 허용</label>` : ''}
+      </div></div>
     </form>`);
   const f = $('form', s.el), inp = $('input[type=file]', f), err = $('.err', f), ok = $('[data-ok]', f);
   f.t.value = p.t; f.b.value = p.b || ''; f.t.focus();
@@ -105,7 +107,7 @@ function compose(kind, pid, post, { cid, classes }, done) {
       s.close(); toast(pid ? '저장되었습니다.' : '게시되었습니다.'); done();
     } catch (er) {
       for (const fid of made) update(r(''), { [`postfiles/${fid}`]: null }).catch(() => {});
-      err.textContent = '게시하지 못했습니다: ' + er.message; ok.textContent = pid ? '저장' : '게시'; ok.disabled = false;
+      err.textContent = '게시하지 못했습니다: ' + er.message; ok.textContent = pid ? '저장' : kind === 'task' ? '과제 만들기' : '게시'; ok.disabled = false;
     }
     busy = false;
   };
@@ -114,16 +116,17 @@ function compose(kind, pid, post, { cid, classes }, done) {
 /* ── 제출 현황 ── */
 function showSubs(cls, pid, post, done) {
   const cid = cls.id, path = `${cid}/${pid}`; let subs = {}, fb = {}, busy = false, open = null;
-  const s = sheet(`<div class="row"><h3 style="margin:0">${esc(post.t)}</h3><span class="small muted">${post.due ? when(post.due) + ' 마감' : '마감 없음'}</span><span class="spacer"></span><button data-x>닫기</button></div>
-    <div class="row" style="margin:12px 0"><b data-cnt></b><span class="spacer"></span><a class="btn" href="https://drive.google.com/drive/folders/${DRIVE_FOLDER}" target="_blank" rel="noopener">${ic('folder')}드라이브 열기</a><button class="primary" data-save></button></div>
+  const s = sheet(`<div class="fh"><button class="xb" data-x aria-label="닫기">${ic('x')}</button><h3>${esc(post.t)}<span class="kind">${esc(cls.name)} · ${post.due ? when(post.due) + ' 마감' : '마감 없음'}</span></h3><span class="spacer"></span>
+      <a class="btn" href="https://drive.google.com/drive/folders/${DRIVE_FOLDER}" target="_blank" rel="noopener">${ic('folder')}드라이브 열기</a><button class="primary" data-save></button></div>
+    <div class="fw"><div class="nums" data-cnt></div>
     <div class="small muted">저장하면 드라이브의 <b>가림고 정보 수업 / ${esc(cls.name)} / ${esc(post.t)} / 학번 이름</b> 폴더로 정리되고, 저장한 파일은 사이트에서 삭제됩니다.</div>
-    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>상태</th><th>제출물</th><th>피드백</th></tr></thead><tbody></tbody></table>`, () => { offs.forEach((o) => o()); done(); });
+    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>상태</th><th>제출물</th><th>피드백</th></tr></thead><tbody></tbody></table></div>`, () => { offs.forEach((o) => o()); done(); });
   const list = Object.values(cls.roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
   const of = (sid) => Object.entries(subs).filter(([, x]) => x && x.sid === sid).sort((a, b) => b[1].at - a[1].at)[0];
   const waiting = () => list.map((m) => of(m.sid)).filter((x) => x && !x[1].got);
   function draw() {
     const n = list.filter((m) => of(m.sid)).length, w = waiting().length;
-    $('[data-cnt]', s.el).textContent = `제출 ${n} / 미제출 ${list.length - n}`;
+    $('[data-cnt]', s.el).innerHTML = `<div><b>${n}</b>제출 완료</div><div><b>${list.length - n}</b>미제출</div>`;
     if (!busy) { const b = $('[data-save]', s.el); b.innerHTML = `${ic('download')}드라이브에 저장 (${w}명)`; b.disabled = !w; }
     const ta = $('tbody textarea', s.el), draft = ta && ta.value, focused = ta && document.activeElement === ta;
     $('tbody', s.el).innerHTML = list.map((m) => {

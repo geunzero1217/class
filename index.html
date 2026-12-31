@@ -2,16 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가림고 정보 수업</title>
+<title>가림고등학교 정보</title>
 <!-- 글꼴이 늦거나 막혀 있어도 화면이 먼저 나오게 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css?v=9c6bc2ac">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
+<link rel="stylesheet" href="css/student.css?v=d0ad1d0e">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=d0ad1d0e","./js/fb.js":"./js/fb.js?v=d0ad1d0e","./js/files-student.js":"./js/files-student.js?v=d0ad1d0e","./js/files-teacher.js":"./js/files-teacher.js?v=d0ad1d0e","./js/firebase-config.js":"./js/firebase-config.js?v=d0ad1d0e","./js/folder.js":"./js/folder.js?v=d0ad1d0e","./js/home.js":"./js/home.js?v=d0ad1d0e","./js/p2p.js":"./js/p2p.js?v=d0ad1d0e","./js/posts-admin.js":"./js/posts-admin.js?v=d0ad1d0e","./js/posts.js":"./js/posts.js?v=d0ad1d0e","./js/privacy.js":"./js/privacy.js?v=d0ad1d0e","./js/viewer.js":"./js/viewer.js?v=d0ad1d0e"}}</script>
 </head>
 <body>
 <div class="sign" id="sign" hidden>
   <section id="vLogin" hidden>
-    <div class="site">가림고 정보 수업<small>박근영 선생님</small></div>
+    <div class="brand big"><img src="img/logo.png" alt="" width="78" height="47"><span class="sc">가림고등학교</span><b>정보</b><span class="te">박근영 선생님</span></div>
     <h1>로그인</h1>
     <form id="fLogin">
       <label>학번<input class="in" id="sid" type="text" inputmode="numeric" autocomplete="off" required></label>
@@ -20,9 +20,24 @@
       <div class="err" role="alert"></div>
       <button class="btn" type="submit">로그인</button>
     </form>
+    <div class="foot"><button class="link" id="pvOpen">개인정보 처리 안내</button></div>
+  </section>
+  <section id="vAgree" class="wide" hidden>
+    <div class="brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
+    <h1>개인정보 동의</h1>
+    <form id="fAgree">
+      <div class="doc" id="ag1"></div>
+      <label class="ck"><input type="checkbox" required>개인정보 수집·이용에 동의합니다. (필수)</label>
+      <div class="doc" id="ag2"></div>
+      <label class="ck"><input type="checkbox" required>개인정보 국외 보관에 동의합니다. (필수)</label>
+      <div class="doc" id="ag3"></div>
+      <div class="err" role="alert"></div>
+      <button class="btn" type="submit" disabled>동의하고 계속</button>
+    </form>
+    <div class="foot"><button class="link" id="agBack">로그아웃</button></div>
   </section>
   <section id="vPw" hidden>
-    <div class="site">가림고 정보 수업<small>박근영 선생님</small></div>
+    <div class="brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
     <h1>비밀번호 변경</h1>
     <p class="kind" id="pwWhy"></p>
     <form id="fPw">
@@ -37,7 +52,7 @@
 
 <div class="home" id="home" hidden>
   <aside class="side">
-    <div class="ws">가림고 정보 수업<small>박근영 선생님</small></div>
+    <div class="ws brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="live" id="live"></div>
     <button class="me" data-me><span class="av"></span><b class="nm"></b></button>
@@ -62,10 +77,13 @@
   <button class="btn w" id="meX">닫기</button>
 </dialog>
 
-<script src="js/common.js?v=9c6bc2ac"></script>
+<dialog id="pvBox" class="wide"><div class="doc"></div><button class="btn w" id="pvX">닫기</button></dialog>
+
+<script src="js/common.js?v=d0ad1d0e"></script>
 <script type="module">
-import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount } from './js/fb.js';
+import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount, saveAgree, INIT_PW } from './js/fb.js';
 import { mountHome } from './js/home.js';
+import { VER, COLLECT, ABROAD, RIGHTS } from './js/privacy.js';
 
 const qCode = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
 localStorage.removeItem('studentMe'); localStorage.removeItem('studentLesson');   // 예전 버전이 남긴 학번·이름 지우기
@@ -76,8 +94,9 @@ if (say) { sessionStorage.removeItem('studentMsg'); toast(say, 4000); }
 
 function show(id) {
   $('#home').hidden = id !== 'home'; $('#sign').hidden = id === 'home';
-  $('#vLogin').hidden = id !== 'vLogin'; $('#vPw').hidden = id !== 'vPw';
-  if (id === 'vPw') { $('#pwWhy').textContent = acc.must ? '처음 로그인하면 비밀번호를 변경해야 합니다.' : ''; $('#pwBack').textContent = acc.must ? '로그아웃' : '취소'; }
+  $('#vLogin').hidden = id !== 'vLogin'; $('#vPw').hidden = id !== 'vPw'; $('#vAgree').hidden = id !== 'vAgree';
+  if (id === 'vPw') { $('#pwWhy').textContent = acc.must ? '계속하려면 초기 비밀번호를 변경하세요.' : ''; $('#pwBack').textContent = acc.must ? '로그아웃' : '취소'; }
+  if (id === 'vAgree') { scrollTo(0, 0); return; }
   const i = id !== 'home' && $('#' + id + ' input'); if (i) i.focus();
 }
 /** 처리하는 동안 버튼을 막고, 오류는 그 폼 안에 보여 줌 */
@@ -91,6 +110,17 @@ const onSubmit = (f, fn) => {
 };
 async function logout() { sessionStorage.removeItem('studentLesson'); await signOut(auth); location.replace('index.html'); }
 
+/* ── 개인정보 동의 ── */
+$('#ag1').innerHTML = COLLECT; $('#ag2').innerHTML = ABROAD; $('#ag3').innerHTML = RIGHTS; $('#pvBox .doc').innerHTML = COLLECT + ABROAD + RIGHTS;
+$('#pvOpen').onclick = () => $('#pvBox').showModal(); $('#pvX').onclick = () => $('#pvBox').close();
+const agOk = () => ($('#fAgree .btn').disabled = $$('#fAgree input').some((x) => !x.checked));
+$('#fAgree').onchange = agOk; $('#agBack').onclick = () => logout();
+onSubmit($('#fAgree'), async () => {
+  try { await saveAgree(uid, VER); } catch (_) { throw new Error('저장하지 못했습니다. 인터넷 연결을 확인하세요.'); }
+  acc.agree = { v: VER }; start();
+});
+const needAgree = () => !acc.agree || acc.agree.v !== VER;
+
 /* ── 로그인 ── */
 onSubmit($('#fLogin'), async () => {
   const u = auth.currentUser;
@@ -102,6 +132,7 @@ onSubmit($('#fLogin'), async () => {
 onSubmit($('#fPw'), async () => {
   const a = $('#pw1').value;
   if (a !== $('#pw2').value) throw new Error('새 비밀번호가 일치하지 않습니다.');
+  if (a === INIT_PW) throw new Error('초기 비밀번호는 사용할 수 없습니다.');
   if (a.includes(acc.sid)) throw new Error('학번이 포함된 비밀번호는 사용할 수 없습니다.');
   try { await changeMyPassword(a); } catch (er) {
     if (er.code === 'auth/requires-recent-login') throw new Error('다시 로그인한 후 변경하세요.');
@@ -120,6 +151,7 @@ $('#out').onclick = logout;
 
 let cur = null, joined = false, watching = false;
 function start() {
+  if (needAgree()) { $('#fAgree').reset(); agOk(); show('vAgree'); return; }
   if (acc.must) { show('vPw'); return; }
   $$('.av').forEach((e) => (e.textContent = [...acc.name][0]));
   $$('.nm').forEach((e) => (e.textContent = acc.name)); $('#meName').textContent = `${acc.sid} ${acc.name}`;
@@ -173,7 +205,7 @@ else {
   // 수업 중에 새로 열었으면 바로 수업으로
   const lid = sessionStorage.getItem('studentLesson');
   let open = false;
-  if (lid && !qCode && !acc.must) { try { open = (await get(r(`lessons/${lid}/status`))).val() === 'open'; } catch (_) { /* */ } }
+  if (lid && !qCode && !acc.must && !needAgree()) { try { open = (await get(r(`lessons/${lid}/status`))).val() === 'open'; } catch (_) { /* */ } }
   if (open) location.replace('student.html'); else start();
 }
 window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 그림
