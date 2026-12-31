@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>수업 진행</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=9c6bc2ac">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
 </head>
 <body>
 <div class="app">
@@ -125,7 +126,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=9c6bc2ac"></script>
 <script type="module">
 import {
   r, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved, serverTimestamp,
@@ -689,7 +690,7 @@ async function openPip(auto = false) {
     if (!w) { alert('팝업이 차단되었어요. 주소창 오른쪽에서 팝업을 허용해 주세요.'); return false; }
     w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><title>학생 현황</title><body></body>'); w.document.close();
   }
-  const link = w.document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('css/style.css', location.href).href;
+  const link = w.document.createElement('link'); link.rel = 'stylesheet'; link.href = document.querySelector('link[href^="css/style.css"]').href;
   w.document.head.appendChild(link);
   w.document.body.className = 'pip-page';
   w.document.body.innerHTML = '<div id="pip"></div>';

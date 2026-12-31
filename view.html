@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>자리 모니터</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=9c6bc2ac">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
 </head>
 <body class="viewer">
 <!-- 자리 모니터: 선생님 화면만 꽉 차게 보여 주는 화면 (출석과 상관없음). 주소: view.html?k=모니터키 -->
 <div id="stageWrap" class="viewer-stage"></div>
 <div class="viewer-info" id="vInfo"><span class="pill" id="vConn">연결 중…</span><span id="vTitle"></span><span class="pill" id="vShare" hidden></span></div>
 <button class="viewer-fs" id="vFs" data-ic="expand" hidden>전체 화면으로 보기</button>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=9c6bc2ac"></script>
 <script type="module">
 import { auth, r, set, remove, onValue, onDisconnect, serverTimestamp, signInAnonymously, waitAuth } from './js/fb.js';
 import { mountViewer } from './js/viewer.js';

@@ -5,7 +5,8 @@
 <title>가림고 정보 수업</title>
 <!-- 글꼴이 늦거나 막혀 있어도 화면이 먼저 나오게 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css">
+<link rel="stylesheet" href="css/student.css?v=9c6bc2ac">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=9c6bc2ac","./js/fb.js":"./js/fb.js?v=9c6bc2ac","./js/files-student.js":"./js/files-student.js?v=9c6bc2ac","./js/files-teacher.js":"./js/files-teacher.js?v=9c6bc2ac","./js/firebase-config.js":"./js/firebase-config.js?v=9c6bc2ac","./js/folder.js":"./js/folder.js?v=9c6bc2ac","./js/home.js":"./js/home.js?v=9c6bc2ac","./js/p2p.js":"./js/p2p.js?v=9c6bc2ac","./js/posts-admin.js":"./js/posts-admin.js?v=9c6bc2ac","./js/posts.js":"./js/posts.js?v=9c6bc2ac","./js/viewer.js":"./js/viewer.js?v=9c6bc2ac"}}</script>
 </head>
 <body>
 <div class="sign" id="sign" hidden>
@@ -61,7 +62,7 @@
   <button class="btn w" id="meX">닫기</button>
 </dialog>
 
-<script src="js/common.js"></script>
+<script src="js/common.js?v=9c6bc2ac"></script>
 <script type="module">
 import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount } from './js/fb.js';
 import { mountHome } from './js/home.js';
