@@ -60,7 +60,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .home { height: 100%; display: flex; }
 .side { width: 216px; flex: none; background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; }
 .ws { height: 58px; padding: 0 14px; flex: none; color: #fff; border-bottom: 1px solid var(--side-line); }
-.ws.brand { gap: 10px; } .ws.brand img { width: 40px; } .ws.brand b { font-size: 16px; } .ws.brand span { font-size: 12.5px; color: var(--side-dim); white-space: nowrap; }
+.ws.brand { gap: 10px; width: 100%; text-align: left; transition: background-color .1s; } .ws.brand:hover { background: var(--side-hover); } .ws:focus-visible { outline-offset: -3px; } .ws.brand img { width: 40px; } .ws.brand b { font-size: 16px; } .ws.brand span { font-size: 12.5px; color: var(--side-dim); white-space: nowrap; }
 .nav { flex: 1; overflow: auto; padding: 12px 8px; }
 .nav button { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 10px; border-radius: 6px; color: var(--side-dim); text-align: left; }
 .nav button:hover { background: var(--side-hover); }
@@ -129,6 +129,19 @@ button.file:hover { background: var(--hover); }
 .drop { width: 100%; border: 1px dashed #8d8b93; border-radius: 8px; padding: 18px 12px; margin-top: 8px; text-align: center; } .drop span { display: block; } .drop:hover, .drop.over { background: #eaf3fa; border-color: #1d9bd1; }
 .work textarea { width: 100%; font: inherit; border: 1px solid #a5a4a9; border-radius: 8px; padding: 9px 12px; margin-top: 8px; resize: vertical; outline: 0; } .work textarea:focus { border-color: #1d9bd1; box-shadow: 0 0 0 1px #1d9bd1; }
 .xb { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: var(--sub); margin-right: -6px; } .xb:hover { background: var(--hover); }
+
+/* ── 대화 ── */
+.ch { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ch-log { flex: 1; min-height: 0; overflow: auto; padding: 10px 0 14px; outline-offset: -2px; } .ch-log .empty { color: var(--muted); }
+.ch-log .msg { position: relative; padding: 6px 20px; } .ch-log .msg.cont { padding-top: 1px; padding-bottom: 3px; } .av0 { width: 36px; flex: none; }
+.ch-log .av { width: 36px; height: 36px; font-size: 15px; } .ch-log .body { white-space: pre-wrap; line-height: 1.55; } .msg.pend .body { color: var(--muted); }
+.ch-more { display: block; margin: 4px auto 8px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 16px; font-size: 13px; color: var(--sub); background: #fff; } .ch-more:hover { background: var(--hover); }
+.ch-in { flex: none; padding: 0 20px 18px; } .ch-in .err { margin-top: 6px; } .ch-off { padding: 12px 14px; background: #f7f7f8; border-radius: 8px; }
+.ch-box { display: flex; align-items: flex-end; gap: 6px; border: 1px solid #a5a4a9; border-radius: 10px; padding: 5px 5px 5px 13px; background: #fff; transition: border-color .12s, box-shadow .12s; }
+.ch-box:focus-within { border-color: #1d9bd1; box-shadow: 0 0 0 1px #1d9bd1; }
+.ch-box textarea { flex: 1; min-width: 0; font: inherit; border: 0; outline: 0; padding: 5px 0; resize: none; background: none; box-shadow: none; line-height: 1.5; max-height: 160px; }
+.ch-in .ch-go { width: 34px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 7px; display: grid; place-items: center; background: var(--go); color: #fff; }
+.ch-in .ch-go:hover { background: var(--go-d); } .ch-in .ch-go:disabled { background: none; color: #a5a4a9; cursor: default; }
 .bar { display: none; }
 @media (max-width: 720px) {
   .home { flex-direction: column; }
@@ -144,6 +157,8 @@ button.file:hover { background: var(--hover); }
   .cols { display: block; overflow: auto; } .flow { overflow: visible; }
   .due, .home.opened .due { display: block; width: auto; border: 0; padding: 16px 16px 4px; } .due.none { display: none !important; }
   .hd, .msg, .todo { padding-left: 16px; padding-right: 16px; } .empty { padding: 24px 16px; } .day { margin-left: 16px; margin-right: 16px; }
+  .home[data-view=chat] .cols { display: flex; overflow: hidden; } .ch-log .msg { padding-left: 16px; padding-right: 16px; } .ch-in { padding: 0 12px 10px; } .ch-box textarea { font-size: 16px; }
+  body:has(.home:not([hidden]) .bar) #toast { bottom: 76px; } .home[data-view=chat] ~ #toast { bottom: 132px !important; }
   .right { position: fixed; inset: 0; width: auto; border: 0; z-index: 10; }
   .bar { display: flex; flex: none; border-top: 1px solid var(--line); padding: 5px 0 max(7px, env(safe-area-inset-bottom)); }
   .bar button { flex: 1; display: grid; justify-items: center; gap: 1px; padding: 4px 0; font-size: 11px; color: var(--muted); position: relative; }
@@ -180,4 +195,19 @@ body.les.show, body.les.web { cursor: default; }
 .fr button { color: var(--link); font-weight: 700; white-space: nowrap; } .fr button:disabled { color: var(--muted); font-weight: 400; cursor: default; }
 .panel .btn { width: 100%; margin-top: 8px; }
 .les #toast { bottom: 68px; }
-@media (prefers-reduced-motion: reduce) { .les .ov, #toast { transition: none; } }
+
+/* ── 움직임: 짧게(0.1~0.25초), 누른 것에 바로 반응 ── */
+.btn, .nav button, .bar button, .tr, .file, .drop, .due button, .msg, .me, .xb, .tabs button, .pane button, .modal button, .live, .cnt, .in, .ccard, .ib-list button, .ch-go {
+  transition: background-color .1s, border-color .12s, color .1s, box-shadow .15s, transform .1s; }
+.btn:active:not(:disabled), .xb:active, .ch-go:active:not(:disabled), .bar button:active, .pane button:active:not(:disabled):not(.top):not(.t), .modal button:active:not(:disabled) { transform: scale(.97); }
+.cnt { animation: pop .22s cubic-bezier(.3,1.5,.6,1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes drop { from { transform: translateY(-4px) scale(.97); opacity: 0; } }
+#toast { transition: opacity .18s, transform .22s cubic-bezier(.2,.8,.2,1); }
+.panel, .dk { animation: drop .16s cubic-bezier(.2,.8,.2,1); }
+dialog, dialog::backdrop { transition: opacity .15s, transform .18s cubic-bezier(.2,.8,.2,1), overlay .18s allow-discrete, display .18s allow-discrete; opacity: 0; }
+dialog { transform: scale(.97); } dialog[open] { opacity: 1; transform: none; } dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open] { opacity: 0; transform: scale(.97); } dialog[open]::backdrop { opacity: 0; } }
+@view-transition { navigation: auto; }   /* 홈과 수업 화면 사이를 부드럽게 (지원하는 브라우저만) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, dialog::backdrop { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }

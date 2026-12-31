@@ -7,7 +7,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getDatabase, ref, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved,
-  onDisconnect, serverTimestamp, query, orderByChild, equalTo, off, connectDatabaseEmulator,
+  onDisconnect, serverTimestamp, query, orderByChild, equalTo, limitToLast, off, connectDatabaseEmulator,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import { firebaseConfig, iceServers, LATE_MINUTES, PERIODS, STUDENT_DOMAIN } from './firebase-config.js';
 
@@ -30,7 +30,7 @@ if (EMU) { connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings:
 export const r = (p) => (p ? ref(db, p) : ref(db));   // r('') = 데이터베이스 맨 위 (여러 곳을 한꺼번에 바꿀 때)
 export {
   get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved, onDisconnect,
-  serverTimestamp, query, orderByChild, equalTo, off, signOut, signInAnonymously, iceServers, LATE_MINUTES, PERIODS,
+  serverTimestamp, query, orderByChild, equalTo, limitToLast, off, signOut, signInAnonymously, iceServers, LATE_MINUTES, PERIODS,
 };
 
 let offset = 0;

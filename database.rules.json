@@ -182,9 +182,15 @@
         "agree": {
           ".write": "auth != null && auth.uid === $uid && (auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child($uid).child('sid').exists() && newData.exists()",
           ".validate": "newData.hasChildren(['v', 'at'])",
-          "v": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
-          "at": { ".validate": "newData.val() === now" },
-          "$other": { ".validate": "false" }
+          "v": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": "false"
+          }
         }
       }
     },
@@ -354,6 +360,66 @@
         ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())",
         ".validate": "newData.val() === now"
       }
+    },
+    "chats": {
+      ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())",
+        "$mid": {
+          ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('chatset').child('off').val() !== true && newData.exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['f', 't', 'at'])",
+          "f": {
+            ".validate": "(root.child('teachers').child(auth.uid).exists() ? newData.val() === 't' : newData.val() === 's')"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "chatmeta": {
+      ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists())",
+        "msg": {
+          ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && root.child('chatset').child('off').val() !== true && newData.exists()",
+          ".validate": "newData.hasChildren(['f', 'last', 'at']) && (root.child('teachers').child(auth.uid).exists() || (newData.child('f').val() === 's' && newData.child('at').val() === now))",
+          "f": {
+            ".validate": "newData.val() === 't' || newData.val() === 's'"
+          },
+          "last": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "sread": {
+          ".write": "auth != null && auth.uid === $uid && ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()) && newData.exists()",
+          ".validate": "newData.val() === now"
+        },
+        "tread": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "chatset": {
+      ".read": "auth != null && (root.child('teachers').child(auth.uid).exists() || ((auth.token.firebase.sign_in_provider === 'password' || auth.token.firebase.sign_in_provider === 'google.com') && root.child('accounts').child(auth.uid).exists() && !root.child('accounts').child(auth.uid).child('must').exists()))",
+      ".write": "auth != null && root.child('teachers').child(auth.uid).exists()"
     }
   }
 }

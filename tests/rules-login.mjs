@@ -145,4 +145,17 @@ await can('내 제출 읽기', 'GET', SP, T(a)); await no('친구 제출 읽기'
 await can('선생님이 드라이브 번호 적기', 'PUT', SP + '/files/f0/d', T(tea), 'abc'); await can('선생님이 저장됨 표시', 'PUT', SP + '/got', T(tea), 1); await no('없는 제출에 저장됨 표시', 'PUT', `subs/c1/t1/${b.localId}/got`, T(tea), 1);
 await can('제출 취소', 'DELETE', SP, T(a)); await no('학생이 피드백 쓰기', 'PUT', `feedback/c1/t1/${a.localId}`, T(a), { t: 'x' }); await can('선생님 피드백', 'PUT', `feedback/c1/t1/${a.localId}`, T(tea), { t: '좋아요', at: 1 }); await can('내 피드백 읽기', 'GET', `feedback/c1/t1/${a.localId}`, T(a)); await no('친구 피드백 읽기', 'GET', `feedback/c1/t1/${a.localId}`, T(b));
 await can('공지 읽은 시각', 'PUT', `seen/${a.localId}`, T(a), { '.sv': 'timestamp' }); await no('남의 읽은 시각', 'GET', `seen/${a.localId}`, T(b)); await no('읽은 시각에 다른 값', 'PUT', `seen/${a.localId}`, T(a), 'x');
+// ── 대화
+const ct = (f, x = {}) => ({ f, t: '안녕', at: { '.sv': 'timestamp' }, ...x }), cm = (f, x = {}) => ({ f, last: '안녕', at: { '.sv': 'timestamp' }, ...x }), CA = `chats/${a.localId}`, MA = `chatmeta/${a.localId}`;
+await can('학생이 메시지 보내기', 'PATCH', '', T(a), { [CA + '/m1']: ct('s'), [MA + '/msg']: cm('s') }); await can('연결한 구글로도 보내기', 'PUT', `chats/${b.localId}/m1`, T(gb), ct('s'));
+await can('선생님 답장', 'PATCH', '', T(tea), { [CA + '/m2']: ct('t'), [MA + '/msg']: cm('t') }); await can('내 대화 읽기', 'GET', CA, T(a)); await can('선생님이 전체 목록 읽기', 'GET', 'chatmeta', T(tea));
+await no('친구 대화 읽기', 'GET', CA, T(b)); await no('친구 대화 목록 정보 읽기', 'GET', MA, T(b)); await no('대화 전체 읽기', 'GET', 'chats', T(a)); await no('목록 전체 읽기', 'GET', 'chatmeta', T(a));
+await no('친구 이름으로 보내기', 'PUT', `chats/${b.localId}/m9`, T(a), ct('s')); await no('선생님인 척 보내기', 'PUT', CA + '/m3', T(a), ct('t')); await no('목록에 선생님인 척', 'PUT', MA + '/msg', T(a), cm('t')); await no('선생님이 학생인 척', 'PUT', CA + '/m3', T(tea), ct('s'));
+await no('보낸 메시지 고치기', 'PUT', CA + '/m1', T(a), ct('s', { t: '다름' })); await no('보낸 메시지 지우기', 'DELETE', CA + '/m1', T(a)); await no('선생님 메시지 지우기', 'DELETE', CA + '/m2', T(a)); await no('대화 통째로 지우기', 'DELETE', CA, T(a)); await no('목록 정보 지우기', 'DELETE', MA + '/msg', T(a));
+await no('너무 긴 메시지', 'PUT', CA + '/m4', T(a), ct('s', { t: 'x'.repeat(1001) })); await no('빈 메시지', 'PUT', CA + '/m4', T(a), ct('s', { t: '' })); await no('시각 속이기', 'PUT', CA + '/m4', T(a), ct('s', { at: 1 })); await no('다른 값 끼워 넣기', 'PUT', CA + '/m4', T(a), ct('s', { z: 1 }));
+await admin(`accounts/${m.localId}/must`, true);   // 앞 시험에서 비밀번호를 바꿨으므로 다시 '안 바꾼' 상태로
+for (const [n, u] of [['익명', anon], ['스스로 만든 계정', self], ['등록 안 된 구글 계정', gx], ['첫 비밀번호 안 바꾼 학생', m], ['모니터', mon]]) { await no(n + ' 메시지 보내기', 'PUT', `chats/${u.localId}/m1`, T(u), ct('s')); await no(n + ' 대화 읽기', 'GET', CA, T(u)); }
+await can('학생이 읽은 시각', 'PUT', MA + '/sread', T(a), { '.sv': 'timestamp' }); await no('학생이 선생님 읽은 시각 고치기', 'PUT', MA + '/tread', T(a), 1); await can('선생님이 읽은 시각', 'PUT', MA + '/tread', T(tea), { '.sv': 'timestamp' });
+await no('학생이 받기 설정 고치기', 'PUT', 'chatset/off', T(a), true); await can('선생님이 받기 중지', 'PUT', 'chatset/off', T(tea), true); await can('학생이 받기 설정 읽기', 'GET', 'chatset/off', T(a));
+await no('중지 중에 학생이 보내기', 'PUT', CA + '/m5', T(a), ct('s')); await can('중지 중에도 선생님은 보내기', 'PUT', CA + '/m5', T(tea), ct('t')); await can('중지 중에도 지난 대화 읽기', 'GET', CA, T(a)); await can('다시 받기', 'DELETE', 'chatset/off', T(tea)); await can('다시 보내기', 'PUT', CA + '/m6', T(a), ct('s')); await can('선생님이 메시지 삭제', 'DELETE', CA + '/m2', T(tea));
 console.log(`\n통과 ${ok}, 실패 ${bad}`); process.exitCode = bad ? 1 : 0;

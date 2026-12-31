@@ -110,10 +110,31 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--go); }
 .sub-text { max-width: 300px; max-height: 120px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin: 4px 0; }
 .big-url { font-size: 20px; font-weight: 700; margin: 12px 0; word-break: break-all; text-align: center; } #qrBox { display: grid; place-items: center; }
 
+/* 대화 */
+.pane.chatp { padding: 0; overflow: hidden; border-top: 1px solid var(--line); display: flex; }
+.ib { flex: 1; min-width: 0; display: flex; } .ib-l { width: 290px; flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; } .ib-r { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; } .pane .ib-r { max-width: none; margin: 0; }
+.ib-s { padding: 12px; } .ib-s input { width: 100%; } .ib-list { flex: 1; overflow: auto; padding: 0 8px 12px; } .ib-list h3 { margin: 10px 8px 4px; font-size: 13px; font-weight: 400; color: var(--muted); } .ib-list p { padding: 8px; }
+.pane .ib-list button { display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 46px; padding: 6px 8px; border: 0; background: none; font-weight: 400; text-align: left; border-radius: 8px; }
+.pane .ib-list button:hover { background: var(--hover); } .pane .ib-list button.on { background: #e8f1f8; }
+.ib-list .t { flex: 1; min-width: 0; } .ib-list .l1 { display: flex; gap: 6px; align-items: baseline; } .ib-list b { font-weight: 400; font-size: 15px; } .ib-list .un b { font-weight: 700; } .ib-list small, .ib-list time { font-size: 12px; color: var(--muted); } .ib-list small, .ib-list .l2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-list .l2 { display: block; font-size: 13px; color: var(--muted); } .ib-list .un .l2 { color: var(--ink); } .ib-list time { align-self: flex-start; padding-top: 3px; } .un-d { width: 9px; height: 9px; border-radius: 50%; background: #cd2553; flex: none; }
+.ib-o { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+.ib-h { flex: none; min-height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); } .pane .ib-b { display: none; border: 0; width: 34px; padding: 0; margin: 0 0 0 -8px; }
+.pane .ch-del { position: absolute; top: 2px; right: 14px; width: 28px; height: 28px; padding: 0; border-color: var(--line); opacity: 0; } .msg:hover .ch-del, .ch-del:focus-visible { opacity: 1; } @media (hover: none) { .pane .ch-del { opacity: .6; } }
+.pane .ch-more { height: 30px; font-weight: 400; } .ch-box textarea:focus { box-shadow: none; }
+
+/* 움직임 */
+.mn[open] div { animation: drop .13s cubic-bezier(.2,.8,.2,1); transform-origin: top right; }
+.modal { transition: opacity .15s, display .15s allow-discrete; } .modal .box { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+.modal[hidden] { opacity: 0; pointer-events: none; } .modal[hidden] .box { transform: scale(.98); }
+@starting-style { .modal { opacity: 0; } .modal .box { transform: scale(.98); } .modal.full .box { transform: translateY(14px); } }
+
 .adm .menu { display: none; }
 @media (max-width: 720px) {
   .adm .mid { display: flex; } .adm .hd { order: 0; padding: 0 14px; }
   .adm .menu { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -6px; }
+  .ib-l { width: 100%; border: 0; } .ib-r { display: none; } .ib.opened .ib-l { display: none; } .ib.opened .ib-r { display: flex; } .pane .ib-b { display: grid; } .ib-h { padding: 0 16px; }
+  .adm.open .side { animation: slide .2s cubic-bezier(.2,.8,.2,1); } @keyframes slide { from { transform: translateX(-100%); } }
   .adm .side { display: none; } .adm .ws { display: flex; } .adm .nav { display: block; } .adm .side .me { display: flex; }
   .adm.open .side { display: flex; position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 40; box-shadow: 0 0 0 100vw #0006; }
   .home.adm .live:not([hidden]) { display: block; margin: 8px; background: var(--side-hover); color: #fff; }

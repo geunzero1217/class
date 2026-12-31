@@ -14,6 +14,19 @@ function toast(msg, ms = 2600) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
 }
+/* 화면이 바뀔 때의 짧은 움직임. 컴퓨터에서 '애니메이션 줄이기'를 켜 두면 움직이지 않음 */
+const EASE = 'cubic-bezier(.2,.8,.2,1)', MOVE = { page: ['translateY(6px)', 180], up: ['translateY(10px)', 200], side: ['translateX(28px)', 200], full: ['translateX(100%)', 260] };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function moveIn(el, how = 'page') {
+  if (!el || calm()) return; const [t, ms] = MOVE[how];
+  el.animate([{ opacity: how === 'full' ? 1 : 0, transform: t }, { opacity: 1, transform: 'none' }], { duration: ms, easing: EASE });
+}
+/** 사라지는 움직임이 끝나면 풀림. 뒤 탭에서 멈춰 있어도 다음 일이 막히지 않게 시간 제한을 둠 */
+function moveOut(el, how = 'side') {
+  if (!el || calm()) return Promise.resolve(); const [t, ms] = MOVE[how];
+  const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: how === 'full' ? 1 : 0, transform: t }], { duration: ms * .7, easing: 'ease-in', fill: 'forwards' });
+  return Promise.race([a.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms))]).then(() => a);
+}
 /* 이 사이트의 기본 주소 (GitHub Pages 의 /저장소이름/ 까지) */
 const SITE_BASE = new URL('./', location.href).href.replace(/\/$/, '');
 
@@ -199,6 +212,8 @@ const ICONS = {
   archive: '<path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chat: '<path d="M4 5h16v11H9l-4 4v-4H4z"/>',
+  send: '<path d="M4 12 20 4l-5 16-3.5-6.5zM11.5 13.5 20 4"/>',
   megaphone: '<path d="M4 10v4h3l7 4V6l-7 4zM18 9.5a4 4 0 0 1 0 5"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',

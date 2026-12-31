@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>관리자 - 가림고등학교 정보</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css?v=a77f0765">
-<link rel="stylesheet" href="css/admin.css?v=a77f0765">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=a77f0765","./js/fb.js":"./js/fb.js?v=a77f0765","./js/files-student.js":"./js/files-student.js?v=a77f0765","./js/files-teacher.js":"./js/files-teacher.js?v=a77f0765","./js/firebase-config.js":"./js/firebase-config.js?v=a77f0765","./js/folder.js":"./js/folder.js?v=a77f0765","./js/home.js":"./js/home.js?v=a77f0765","./js/p2p.js":"./js/p2p.js?v=a77f0765","./js/posts-admin.js":"./js/posts-admin.js?v=a77f0765","./js/posts.js":"./js/posts.js?v=a77f0765","./js/privacy.js":"./js/privacy.js?v=a77f0765","./js/viewer.js":"./js/viewer.js?v=a77f0765"}}</script>
+<link rel="stylesheet" href="css/student.css?v=058d66cc">
+<link rel="stylesheet" href="css/admin.css?v=058d66cc">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=058d66cc","./js/chat-admin.js":"./js/chat-admin.js?v=058d66cc","./js/chat.js":"./js/chat.js?v=058d66cc","./js/fb.js":"./js/fb.js?v=058d66cc","./js/files-student.js":"./js/files-student.js?v=058d66cc","./js/files-teacher.js":"./js/files-teacher.js?v=058d66cc","./js/firebase-config.js":"./js/firebase-config.js?v=058d66cc","./js/folder.js":"./js/folder.js?v=058d66cc","./js/home.js":"./js/home.js?v=058d66cc","./js/p2p.js":"./js/p2p.js?v=058d66cc","./js/posts-admin.js":"./js/posts-admin.js?v=058d66cc","./js/posts.js":"./js/posts.js?v=058d66cc","./js/privacy.js":"./js/privacy.js?v=058d66cc","./js/viewer.js":"./js/viewer.js?v=058d66cc"}}</script>
 </head>
 <body>
 <div class="sign" id="loginView" hidden>
@@ -20,9 +20,10 @@
 
 <div class="home adm" id="adminView" hidden>
   <aside class="side">
-    <div class="ws brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
+    <button class="ws brand" id="brandHome" title="홈으로 이동"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></button>
     <nav class="nav">
       <button id="navHome" data-ic="home"><span>홈</span></button>
+      <button id="navChat" data-ic="chat"><span>대화</span><i class="cnt" id="chatN" hidden></i></button>
       <div class="nh">반</div>
       <div id="classList"></div>
       <div class="nh">관리</div>
@@ -46,7 +47,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/common.js?v=a77f0765"></script>
+<script src="js/common.js?v=058d66cc"></script>
 <script type="module">
 import {
   auth, r, get, set, update, remove, push, onValue, serverTimestamp, waitAuth, googleLogin, ensureTeacher, signOut,
@@ -55,6 +56,7 @@ import {
 import { listAccounts, createAccounts, resetPassword } from './js/accounts.js';
 import { tabPosts } from './js/posts-admin.js';
 import { deleteClassPosts, syncEnroll } from './js/posts.js';
+import { watchInbox, openInbox, closeInbox } from './js/chat-admin.js';
 
 const stBadge = (s) => `<span class="st st-${s}">${STATUS[s]}</span>`;
 let selected = localStorage.getItem('adminClass'), tab = localStorage.getItem('adminTab') || 'lessons';
@@ -91,6 +93,7 @@ function enter(user) {
   $('#who').textContent = user.email || '';
   onValue(r('classes'), (s) => { classes = s.val() || {}; renderClasses(); });
   onValue(r('displayKey'), (s) => { dispKey = s.val(); if (page === 'addr') showAddr(); });
+  watchInbox((n) => { $('#chatN').hidden = !n; $('#chatN').textContent = n; $('#navChat').classList.toggle('un', !!n); document.title = (n ? `(${n}) ` : '') + '관리자 - 가림고등학교 정보'; });
   // 진행 중인 수업
   onValue(r('current'), (s) => {
     const c = current = s.val(), box = $('#live'); box.hidden = !c; if (page === 'home') showHome(); if (!c) return;
@@ -101,7 +104,7 @@ function enter(user) {
 /* 접속 주소: 학생, 자리 모니터 */
 $('#navAddr').onclick = () => { page = 'addr'; showAddr(); };
 /** 반 화면이 아닌 곳의 제목과 바탕 */
-function head(title, actions = '') { mark(); cls = null; $('#hdT').textContent = title; $('#hdA').innerHTML = actions; $('#tabs').hidden = true; $('#tabBody').className = 'pane addr'; }
+function head(title, actions = '') { mark(); closeInbox(); cls = null; $('#hdT').textContent = title; $('#hdA').innerHTML = actions; $('#tabs').hidden = true; $('#tabBody').className = 'pane addr'; }
 function showAddr() {
   head('접속 주소');
   $('#tabBody').innerHTML = `
@@ -114,7 +117,7 @@ function showAddr() {
 }
 function mark() {   // 왼쪽 메뉴에서 지금 보는 곳
   $$('#classList button').forEach((b) => b.classList.toggle('on', page === 'class' && b.dataset.id === selected));
-  for (const [id, p] of [['#navHome', 'home'], ['#navArch', 'arch'], ['#navAddr', 'addr']]) $(id).classList.toggle('on', page === p);
+  for (const [id, p] of [['#navHome', 'home'], ['#navChat', 'chat'], ['#navArch', 'arch'], ['#navAddr', 'addr']]) $(id).classList.toggle('on', page === p);
 }
 
 /* 자리 모니터 주소 + 바탕화면 아이콘(.bat) */
@@ -184,7 +187,12 @@ function renderClasses() {
   else if (page === 'class' && !classes[selected]) { page = 'home'; showHome(); }
   else if (page === 'class' && (!cls || cls.id !== selected)) openClass(selected);
 }
-$('#navHome').onclick = () => { page = 'home'; showHome(); };
+$('#brandHome').onclick = $('#navHome').onclick = () => { page = 'home'; showHome(); };
+function showChat(to) { page = 'chat'; head('대화'); $('#tabBody').className = 'pane chatp'; openInbox($('#tabBody'), classes, to); }
+$('#navChat').onclick = () => showChat();
+/* 다른 화면으로 옮겼을 때만 새 내용이 짧게 떠오름 (같은 화면을 다시 그릴 때는 그대로) */
+let shownAt = '';
+new MutationObserver(() => { const k = page === 'class' ? `class ${selected} ${tab}` : page; if (k !== shownAt) { shownAt = k; if (page !== 'chat') $('#tabBody').scrollTop = 0; moveIn($('#tabBody')); } }).observe($('#tabBody'), { childList: true });
 $('#navArch').onclick = () => { page = 'arch'; showArch(); };
 async function showHome() {
   head('홈', `<button class="btn" id="addClass">반 만들기</button>`);
@@ -252,7 +260,7 @@ const addClass = () => askName('반 만들기', '', '만들기', async (name) =>
 });
 
 async function openClass(id) {
-  page = 'class'; selected = id; localStorage.setItem('adminClass', id); mark();
+  closeInbox(); page = 'class'; selected = id; localStorage.setItem('adminClass', id); mark();
   const roster = (await get(r('rosters/' + id))).val() || {};
   if (page !== 'class' || selected !== id || !classes[id]) return;
   cls = { id, name: classes[id].name, roster };
@@ -440,7 +448,7 @@ async function tabStudents() {
       <span class="small muted" id="accMsg">초기 비밀번호 ${INIT_PW}</span><span class="spacer"></span>
       <select id="accYear" aria-label="학년도">${[y0, y0 + 1].map((y) => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}학년도</option>`).join('')}</select></div>
     ${list.length ? `<table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>계정</th><th></th></tr></thead><tbody>
-    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td>${accHtml(s)}</td><td>${moreMenu(`${accOf(s.sid) ? `<button data-reset="${esc(s.sid)}">비밀번호 초기화</button>` : ''}<button class="danger" data-del="${esc(s.sid)}">명단에서 삭제</button>`)}</td></tr>`).join('')}
+    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td>${accHtml(s)}</td><td>${moreMenu(`${accOf(s.sid) ? `<button data-chat="${accOf(s.sid).uid}">메시지 보내기</button><button data-reset="${esc(s.sid)}">비밀번호 초기화</button>` : ''}<button class="danger" data-del="${esc(s.sid)}">명단에서 삭제</button>`)}</td></tr>`).join('')}
     </tbody></table>` : '<div class="none">등록된 학생이 없습니다.</div>'}`;
   // 이 반의 학년도. 계정의 학년도와 같아야 학생이 수업에 들어올 수 있음(보안 규칙)
   const setYear = async (y) => { await update(r('classes/' + id), { year: y }); classes[id] = { ...classes[id], year: y }; await syncEnroll(id, y, cls.roster); };
@@ -457,6 +465,7 @@ async function tabStudents() {
     await tabStudents();
     if (made.length) toast(`계정 ${made.length}개를 만들었습니다. 초기 비밀번호는 ${INIT_PW}입니다.`, 5000);
   };
+  $$('[data-chat]').forEach((b) => (b.onclick = () => showChat(b.dataset.chat)));
   $$('[data-reset]').forEach((b) => (b.onclick = async () => {
     const s = list.find((x) => String(x.sid) === b.dataset.reset), a = accOf(b.dataset.reset);
     if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 ${INIT_PW}로 초기화하시겠습니까?\n다음 로그인 시 새 비밀번호로 변경해야 하며, 연결된 Google 계정은 해제됩니다.`)) return;

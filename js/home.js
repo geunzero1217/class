@@ -1,13 +1,22 @@
 // 학생 홈: 공지·과제 보기와 제출
-import { r, get, set, remove, onValue, serverTimestamp, now } from './fb.js';
+import { r, get, set, remove, onValue, serverTimestamp, now, query, limitToLast } from './fb.js';
+import { mountChat } from './chat.js';
 import { SUB_MAX, SUB_N, fmtSize, isRunnable, putFile, takeFile, saveAs, bodyHtml, dayKey, fmtDay, fmtClock, isLate } from './posts.js';
 
-const VIEW = { home: '홈', notice: '공지', task: '과제' }, TEACHER = '박근영';
+const VIEW = { home: '홈', notice: '공지', task: '과제', chat: '대화' }, TEACHER = '박근영';
 
 export function mountHome({ uid, acc }) {
   let view = 'home', open = null, seen = null, posts = {};      // posts[pid] = {id, cid, ...글}
   const subs = {}, fb = {}, draft = {}, busy = {}, watched = new Set(), byClass = {};
   const today = () => dayKey(now());
+
+  /* ── 대화 ── */
+  let chat = null, talk = [], sread = null, shown = null, moving = false, next = null;   // next: 창이 닫히는 동안 누른 버튼 (닫힌 뒤 바로 처리)
+  onValue(query(r('chats/' + uid), limitToLast(50)), (s) => { talk = Object.values(s.val() || {}); draw(); }, () => {});
+  onValue(r(`chatmeta/${uid}/sread`), (s) => { sread = s.val() || 0; draw(); if (chat) chat.read(); }, () => {});
+  const newTalk = () => (sread == null ? 0 : talk.filter((m) => m.f === 't' && m.at > sread).length);
+  const openChat = () => { chat ||= mountChat($('#chat'), { uid, me: 's', names: { s: acc.name, t: TEACHER }, empty: `${TEACHER} 선생님과 나만 볼 수 있는 대화입니다. 궁금한 점을 보내세요.`, onRead: () => { if (newTalk()) set(r(`chatmeta/${uid}/sread`), serverTimestamp()).catch(() => {}); } }); };
+  const phone = () => matchMedia('(max-width: 720px)').matches;
 
   /* ── 데이터 ── */
   onValue(r(`enroll/${acc.year}/s${acc.sid}`), (s) => Object.keys(s.val() || {}).forEach(watchClass), () => {});
@@ -52,22 +61,25 @@ export function mountHome({ uid, acc }) {
 
   const put = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; } };   // 바뀐 것만 다시 그림
   function draw() {
-    const cnt = { notice: view === 'notice' ? 0 : unread(), task: todo().length };
-    const nav = Object.entries(VIEW).map(([k, n]) => `<button data-v="${k}" class="${view === k ? 'on' : ''} ${cnt[k] ? 'un' : ''}">${ic({ home: 'home', notice: 'megaphone', task: 'doc' }[k])}<span>${n}</span>${cnt[k] ? `<i class="cnt">${cnt[k]}</i>` : ''}</button>`).join('');
+    const cnt = { notice: view === 'notice' ? 0 : unread(), task: todo().length, chat: newTalk() };
+    const nav = Object.entries(VIEW).map(([k, n]) => `<button data-v="${k}" class="${view === k ? 'on' : ''} ${cnt[k] ? 'un' : ''}">${ic({ home: 'home', notice: 'megaphone', task: 'doc', chat: 'chat' }[k])}<span>${n}</span>${cnt[k] ? `<i class="cnt">${cnt[k]}</i>` : ''}</button>`).join('');
     put($('#nav'), nav); put($('#bar'), nav);
     $('#home').dataset.view = view; $('#home').classList.toggle('opened', !!open);
     put($('#hdW'), VIEW[view]); put($('#hdM'), view === 'home' ? `가림고등학교<small>정보 · ${TEACHER} 선생님</small>` : VIEW[view]);
+    document.title = (cnt.chat ? `(${cnt.chat}) ` : '') + '가림고등학교 정보';
+    $('#chat').hidden = view !== 'chat'; $('#flow').hidden = view === 'chat'; if (view === 'chat') openChat();
     const due = todo();
     $('#due').hidden = view !== 'home'; $('#due').classList.toggle('none', !due.length);
     put($('#due'), `<h2>마감 예정</h2>${due.map((p) => `<button data-open="${p.id}"><b>${esc(p.t)}</b><span class="kind ${isHot(p) ? 'red' : ''}">${dueText(p)}</span></button>`).join('') || '<p class="kind">예정된 과제가 없습니다.</p>'}`);
-    if (view === 'task') {
+    if (view === 'chat') { /* 대화 창이 스스로 그림 */ } else if (view === 'task') {
       const a = list('task');
       put($('#flow'), `<div class="todo">${sec('진행 중', due, '진행 중인 과제가 없습니다.')}${sec('제출 완료', a.filter((p) => subs[p.id]), '제출한 과제가 없습니다.')}${sec('마감', a.filter((p) => !subs[p.id] && !canSubmit(p)))}</div>`);
     } else put($('#flow'), feed(list(view === 'notice' ? 'notice' : null)) || `<p class="empty">${view === 'notice' ? '등록된 공지가 없습니다.' : '등록된 게시물이 없습니다.'}</p>`);
     drawRight();
+    if (shown !== view) { if (shown) moveIn($(view === 'chat' ? '#chat' : '#flow')); shown = view; if (chat && view === 'chat') { const g = $('.ch-log', $('#chat')); g.scrollTop = g.scrollHeight; chat.read(); chat.focus(); } }
   }
   function drawRight() {
-    const box = $('#right'), p = posts[open]; box.hidden = !p; if (!p) { put(box, ''); return; }
+    const box = $('#right'), p = posts[open], was = box.hidden; if (moving) return; box.hidden = !p; if (p && was) moveIn(box, phone() ? 'full' : 'side'); if (!p) { put(box, ''); return; }
     const s = subs[p.id], d = draft[p.id] ||= { text: '', files: [] }, ing = busy[p.id];
     let h = `<div class="hd"><h1>과제</h1><button class="xb" data-close aria-label="닫기">${ic('x')}</button></div><div class="bd"><h2>${esc(p.t)}</h2>
       <div class="kind">${TEACHER} · ${fmtDay(p.at)} 등록 · <span class="${isHot(p) ? 'red' : ''}">${dueText(p)}</span></div>${p.b ? `<div class="body">${bodyHtml(p.b)}</div>` : ''}
@@ -88,6 +100,11 @@ export function mountHome({ uid, acc }) {
     const t0 = $('#subText'), foc = t0 && document.activeElement === t0, sel = foc && [t0.selectionStart, t0.selectionEnd], top = box._id === p.id && $('.bd', box) ? $('.bd', box).scrollTop : 0;
     put(box, h); box._id = p.id; $('.bd', box).scrollTop = top;
     const t = $('#subText'); if (t) { t.value = d.text; if (foc) { t.focus(); t.setSelectionRange(...sel); } }
+  }
+
+  async function closeRight() {
+    if (!open || moving) return; moving = true; const a = await moveOut($('#right'), phone() ? 'full' : 'side');
+    moving = false; open = null; if (a) a.cancel(); if (next) { const b = next; next = null; act(b); } else draw();
   }
 
   /* ── 제출 ── */
@@ -141,15 +158,20 @@ export function mountHome({ uid, acc }) {
 
   /* ── 누르기 ── */
   $('#home').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, p = posts[open];
+    const b = e.target.closest('button'); if (b && !b.disabled) act(b);
+  });
+  function act(b) {
+    const d = b.dataset, p = posts[open];
+    if (moving) { if (d.v || d.open) next = b; return; }
     if (d.v) { view = d.v; open = null; if (view === 'notice') markSeen(); draw(); $('#flow').parentNode.scrollTop = 0; $('#flow').scrollTop = 0; }
-    else if (d.open) { open = d.open; draw(); }
-    else if ('close' in d) { open = null; draw(); }
+    else if (d.open) { const sw = open && open !== d.open; open = d.open; draw(); if (sw) moveIn($('.bd', $('#right'))); }
+    else if ('close' in d) closeRight();
     else if (d.get) download(posts[d.p], d.get);
     else if ('pick' in d) $('#subIn').click();
     else if (d.rm) { draft[open].files.splice(+d.rm, 1); draw(); }
     else if ('send' in d) submit(p); else if ('undo' in d) undo(p);
-  });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open && !$('dialog[open]')) closeRight(); });
   $('#subIn').onchange = () => { const l = [...$('#subIn').files]; $('#subIn').value = ''; add(l); };
   $('#right').addEventListener('input', (e) => {
     if (e.target.id !== 'subText') return; const d = draft[open]; d.text = e.target.value;

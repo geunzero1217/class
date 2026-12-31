@@ -5,8 +5,8 @@
 <title>가림고등학교 정보</title>
 <!-- 글꼴이 늦거나 막혀 있어도 화면이 먼저 나오게 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/student.css?v=a77f0765">
-<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=a77f0765","./js/fb.js":"./js/fb.js?v=a77f0765","./js/files-student.js":"./js/files-student.js?v=a77f0765","./js/files-teacher.js":"./js/files-teacher.js?v=a77f0765","./js/firebase-config.js":"./js/firebase-config.js?v=a77f0765","./js/folder.js":"./js/folder.js?v=a77f0765","./js/home.js":"./js/home.js?v=a77f0765","./js/p2p.js":"./js/p2p.js?v=a77f0765","./js/posts-admin.js":"./js/posts-admin.js?v=a77f0765","./js/posts.js":"./js/posts.js?v=a77f0765","./js/privacy.js":"./js/privacy.js?v=a77f0765","./js/viewer.js":"./js/viewer.js?v=a77f0765"}}</script>
+<link rel="stylesheet" href="css/student.css?v=058d66cc">
+<script type="importmap">{"imports":{"./js/accounts.js":"./js/accounts.js?v=058d66cc","./js/chat-admin.js":"./js/chat-admin.js?v=058d66cc","./js/chat.js":"./js/chat.js?v=058d66cc","./js/fb.js":"./js/fb.js?v=058d66cc","./js/files-student.js":"./js/files-student.js?v=058d66cc","./js/files-teacher.js":"./js/files-teacher.js?v=058d66cc","./js/firebase-config.js":"./js/firebase-config.js?v=058d66cc","./js/folder.js":"./js/folder.js?v=058d66cc","./js/home.js":"./js/home.js?v=058d66cc","./js/p2p.js":"./js/p2p.js?v=058d66cc","./js/posts-admin.js":"./js/posts-admin.js?v=058d66cc","./js/posts.js":"./js/posts.js?v=058d66cc","./js/privacy.js":"./js/privacy.js?v=058d66cc","./js/viewer.js":"./js/viewer.js?v=058d66cc"}}</script>
 </head>
 <body>
 <div class="sign" id="sign" hidden>
@@ -55,7 +55,7 @@
 
 <div class="home" id="home" hidden>
   <aside class="side">
-    <div class="ws brand"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></div>
+    <button class="ws brand" data-v="home" title="홈으로 이동"><img src="img/logo.png" alt="" width="78" height="47"><div><b>가림고등학교</b><span>정보 · 박근영 선생님</span></div></button>
     <nav class="nav" id="nav"></nav>
     <div class="live" id="live"></div>
     <button class="me" data-me><span class="av"></span><b class="nm"></b></button>
@@ -66,7 +66,7 @@
       <h1 class="only-m" id="hdM"></h1>
       <button class="av only-m" data-me aria-label="내 계정"></button>
     </header>
-    <div class="cols"><section class="due" id="due"></section><div class="flow" id="flow"></div></div>
+    <div class="cols"><section class="due" id="due"></section><div class="flow" id="flow"></div><section class="ch" id="chat" hidden></section></div>
   </main>
   <aside class="right" id="right" hidden></aside>
   <nav class="bar" id="bar"></nav>
@@ -84,7 +84,7 @@
 
 <dialog id="pvBox" class="wide"><div class="doc"></div><button class="btn w" id="pvX">닫기</button></dialog>
 
-<script src="js/common.js?v=a77f0765"></script>
+<script src="js/common.js?v=058d66cc"></script>
 <script type="module">
 import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount, saveAgree, INIT_PW, googleOf, linkGoogle, unlinkGoogle, studentGoogleLogin } from './js/fb.js';
 import { mountHome } from './js/home.js';
@@ -98,9 +98,11 @@ const say = sessionStorage.getItem('studentMsg');   // 수업 화면에서 돌�
 if (say) { sessionStorage.removeItem('studentMsg'); toast(say, 4000); }
 
 function show(id) {
+  const el = $(id === 'home' ? '#home' : '#' + id), was = el.closest('[hidden]');
   $('#home').hidden = id !== 'home'; $('#sign').hidden = id === 'home';
   $('#vLogin').hidden = id !== 'vLogin'; $('#vPw').hidden = id !== 'vPw'; $('#vAgree').hidden = id !== 'vAgree';
   if (id === 'vPw') { $('#pwWhy').textContent = acc.must ? '계속하려면 초기 비밀번호를 변경하세요.' : ''; $('#pwBack').textContent = acc.must ? '로그아웃' : '취소'; }
+  if (was) moveIn(el);
   if (id === 'vAgree') { scrollTo(0, 0); return; }
   const i = id !== 'home' && $('#' + id + ' input'); if (i) i.focus();
 }
