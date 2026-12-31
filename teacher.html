@@ -21,6 +21,7 @@
     </span>
     <span class="spacer"></span>
     <button id="sendFileBtn" data-ic="clip" title="고른 파일을 이 수업의 학생들에게 보내요 (학생 화면 위쪽에 내려받기 버튼이 생겨요)">파일 보내기</button>
+    <button id="collectBtn" data-ic="download" title="학생이 파일을 내면 내 컴퓨터 폴더에 반/날짜 교시/학번 이름으로 저절로 정리돼요">자료 받기</button>
     <input id="sendIn" type="file" multiple hidden>
     <button id="pipBtn" data-ic="pin" title="PowerPoint 등 다른 프로그램 위에도 떠 있는 작은 학생 현황 창">학생 현황 창</button>
     <button id="endBtn" class="danger" data-ic="stop" title="수업을 끝내고 출석을 마감해요">수업 종료</button>
@@ -111,6 +112,7 @@
         <div class="counts" id="counts"></div>
         <div class="small muted" id="dispInfo" hidden></div>
         <button id="pracBtn" class="prac-btn" data-ic="tool" title="학생들이 실습하러 다른 프로그램으로 가도 이탈로 세지 않아요">실습 모드 켜기</button>
+        <div class="sent-files" id="handBox" hidden></div>
         <div class="sent-files" id="sentFiles" hidden></div>
         <div class="roster-opts">
           <label><input type="checkbox" id="optSort" checked> 이탈 학생 위로</label>
@@ -129,6 +131,7 @@ import {
   r, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved, serverTimestamp,
   waitAuth, ensureTeacher, now, skey, closeLesson, uploadDeck, SlideCache, iceServers, LATE_MINUTES, setCurrent,
 } from './js/fb.js';
+import { mountTeacherFiles } from './js/files-teacher.js';
 
 const lid = new URLSearchParams(location.search).get('l');
 const user = await waitAuth();
@@ -162,7 +165,7 @@ onValue(r('.info/connected'), (s) => {
 const stage = new Stage($('#stageWrap'));
 let st = { mode: 'wait', deckId: null, page: 0, url: '', board: 0, boardCount: 1, aspect: 16 / 9, sharing: false, shareId: 0 };
 const saved = (await get(r('live/' + lid))).val();
-if (saved) st = { ...st, ...saved, sharing: false };
+if (saved) st = { ...st, ...saved, sharing: false, collect: false };
 let decks = {};
 const slides = new SlideCache(() => applyLocal());
 const curDeck = () => (st.deckId ? decks[st.deckId] : null);
@@ -561,7 +564,7 @@ const ORDER = { away: 0, left: 1, active: 2, none: 3 };
 let roster = {}, members = {}, presence = {}, attDb = {};
 const loaded = { roster: false, members: false, presence: false, att: false };
 const meta = {};   // sid → { state, since, base(확정된 시청 ms), away, shown(화면용 이탈 횟수) }
-let flashIds = new Set(), pipWin = null;
+let flashIds = new Set(), pipWin = null, filesUi = null;
 const lateMs = (les.lateMin ?? LATE_MINUTES) * 60000;
 onValue(r('rosters/' + cid), (s) => { roster = s.val() || {}; loaded.roster = true; recompute(); });
 onValue(r('members/' + lid), (s) => { members = s.val() || {}; loaded.members = true; recompute(); });
@@ -618,7 +621,7 @@ function rosterList() {
     const m = meta[s.sid] || { state: 'none' };
     const a = attDb[skey(s.sid)] || {};
     const att = a.manual || (first[s.sid] ? (first[s.sid] - les.openedAt > lateMs ? 'late' : 'present') : 'absent');
-    return { id: s.sid, name: s.name, state: m.state, since: m.since, away: m.shown || 0, att };
+    return { id: s.sid, name: s.name, state: m.state, since: m.since, away: m.shown || 0, att, hand: filesUi ? filesUi.countOf(s.sid) : 0 };
   });
   list.sort((a, b) => ($('#optSort').checked ? ORDER[a.state] - ORDER[b.state] : 0) || String(a.id).localeCompare(String(b.id)));
   return list;
@@ -632,7 +635,7 @@ function rosterItems(list) {
   const t = now();
   return list.map((s) => `<div class="stu ${s.state}${flashIds.has(s.id) ? ' flash' : ''}">
     <span class="dot"></span>
-    <span class="nm"><b>${esc(s.name)}</b> <span class="muted small">${esc(s.id)}</span>${s.att === 'late' ? ' <span class="st st-late">지각</span>' : ''}${s.away ? `<span class="badge" title="이탈 횟수">${s.away}</span>` : ''}</span>
+    <span class="nm"><b>${esc(s.name)}</b> <span class="muted small">${esc(s.id)}</span>${s.att === 'late' ? ' <span class="st st-late">지각</span>' : ''}${s.away ? `<span class="badge" title="이탈 횟수">${s.away}</span>` : ''}${s.hand ? ` <span class="st st-present" title="낸 파일 수">냄 ${s.hand}</span>` : ''}</span>
     <span class="meta">${LABEL[s.state]}${s.since && s.state !== 'none' ? `<br>${ago(t - s.since)} 전` : ''}</span>
   </div>`).join('') || '<div class="muted small" style="padding:10px">등록된 학생이 없어요.<br>관리 화면에서 학생을 등록하세요.</div>';
 }
@@ -699,51 +702,14 @@ $('#pipBtn').onclick = () => openPip();
 $('#pipHintBtn').onclick = () => openPip();
 $('#pipHintX').onclick = () => ($('#pipHint').hidden = true);
 
-/* ───────── 파일 보내기 ─────────
-   Firebase 무료 요금제는 파일 저장소(Storage)를 못 써서, 파일을 잘게 나눠 데이터베이스에 넣음.
-   files/{lid}/{fid} = {name,size,type,n}, filedata/{lid}/{fid}/c{i} = base64 조각, fileget/{lid}/{fid}/{uid} = 받은 학생 */
-const FILE_LIMIT = 20e6, CHUNK = 600000;
-function toB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1e3)) + 'KB');
-let sentFiles = {}, fileGets = {}, sending = false;
-async function sendFiles(list) {
-  if (sending || ended) return; sending = true;
-  const btn = $('#sendFileBtn');
-  try {
-    for (const f of list) {
-      if (f.size > FILE_LIMIT) { toast(`${f.name}: ${FILE_LIMIT / 1e6}MB보다 큰 파일은 보낼 수 없어요`, 5000); continue; }
-      const fid = push(r('files/' + lid)).key;
-      const u8 = new Uint8Array(await f.arrayBuffer());
-      const n = Math.max(1, Math.ceil(u8.length / CHUNK));
-      for (let i = 0; i < n; i++) {
-        btn.textContent = `보내는 중 ${Math.round((i / n) * 100)}%`;
-        await set(r(`filedata/${lid}/${fid}/c${i}`), toB64(u8.subarray(i * CHUNK, (i + 1) * CHUNK)));
-      }
-      await set(r(`files/${lid}/${fid}`), { name: f.name, size: f.size, type: f.type || '', n, t: serverTimestamp() });
-      toast(`보냈어요: ${f.name}`);
-    }
-  } catch (er) { toast('보내지 못했어요: ' + er.message, 5000); }
-  finally { sending = false; btn.innerHTML = ic('clip') + '파일 보내기'; }
-}
-$('#sendFileBtn').onclick = () => $('#sendIn').click();
-$('#sendIn').onchange = () => { const l = [...$('#sendIn').files]; $('#sendIn').value = ''; if (l.length) sendFiles(l); };
-function renderSent() {
-  const ids = Object.keys(sentFiles).sort((a, b) => (sentFiles[a].t || 0) - (sentFiles[b].t || 0));
-  const box = $('#sentFiles'); box.hidden = !ids.length;
-  const total = Object.keys(roster).length;
-  box.innerHTML = '<div class="sf-h">보낸 파일</div>' + ids.map((id) => {
-    const f = sentFiles[id], got = new Set(Object.keys(fileGets[id] || {}).map((u) => (members[u] ? members[u].sid : u))).size;
-    return `<div class="sf"><span class="sf-n" title="${esc(f.name)}">${esc(f.name)}</span><span class="sf-m">${fmtSize(f.size)} · 받음 ${got}${total ? '/' + total : ''}</span><button class="sf-x" data-fid="${id}" title="학생 화면에서 지우기">${ic('x')}</button></div>`;
-  }).join('');
-}
-onValue(r('files/' + lid), (s) => { sentFiles = s.val() || {}; renderSent(); });
-onValue(r('fileget/' + lid), (s) => { fileGets = s.val() || {}; renderSent(); });
-onValue(r('members/' + lid), () => renderSent());
-$('#sentFiles').onclick = (e) => {
-  const b = e.target.closest('.sf-x'); if (!b) return;
-  const fid = b.dataset.fid;
-  update(r(''), { [`files/${lid}/${fid}`]: null, [`filedata/${lid}/${fid}`]: null, [`fileget/${lid}/${fid}`]: null }).catch((er) => toast(er.message));
-};
+/* ───────── 파일 보내기 · 자료 받기 (js/files-teacher.js) ───────── */
+filesUi = mountTeacherFiles({
+  lid, les, memberOf: (uid) => members[uid], total: () => Object.values(roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid))),
+  setCollect: (v) => setState({ collect: v }), onChange: () => renderRoster(), isEnded: () => ended,
+  el: { collectBtn: $('#collectBtn'), handBox: $('#handBox'), sendBtn: $('#sendFileBtn'), sendIn: $('#sendIn'), sentBox: $('#sentFiles') },
+});
+onValue(r('members/' + lid), () => filesUi.refresh());
+onValue(r('rosters/' + cid), () => filesUi.refresh());
 
 /* 수업 코드 크게 보기 / 종료 */
 $('#codePill').onclick = () => {
@@ -757,7 +723,7 @@ $('#codePill').onclick = () => {
 };
 $('#codeBig').onclick = () => ($('#codeBig').hidden = true);
 $('#endBtn').onclick = async () => {
-  if (!confirm('수업을 끝낼까요?\n출석이 마감되고 학생들은 모두 나가져요.')) return;
+  if (!confirm((filesUi.active() ? '아직 주고받는 파일이 있어요. 지금 끝내면 그 파일은 끊겨요.\n\n' : '') + '수업을 끝낼까요?\n출석이 마감되고 학생들은 모두 나가져요.')) return;
   try {
     // 지금 시청 중인 시간까지 확정해서 저장한 뒤 종료
     const t = now(), u = {};

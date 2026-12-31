@@ -2,59 +2,63 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>수업 화면</title>
+<title>수업</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/student.css">
 </head>
-<body>
-<div class="app">
-  <div class="student-top">
-    <span class="pill" id="conn">연결 중…</span>
-    <b id="className"></b>
-    <span id="me" class="muted"></span>
-    <span class="spacer"></span>
-    <span class="pill" id="shareSt" hidden></span>
-    <button id="fsBtn" class="small" data-ic="expand">전체 화면</button>
-    <button id="logoutBtn" class="small" data-ic="logout">나가기</button>
-  </div>
-  <div class="notice" id="notice">이 화면을 벗어나면(다른 탭·창으로 이동) 선생님께 표시됩니다.</div>
-  <div class="files-bar" id="filesBar" hidden></div>
-  <div class="student-stage"><div id="stageWrap" style="flex:1;display:grid"></div></div>
+<body class="les show">
+<div id="stageWrap"></div>
+<div class="ov l"><span id="info"></span></div>
+<div class="ov r">
+  <button id="filesBtn" data-ic="clip" aria-label="파일" title="파일" hidden></button>
+  <button id="fsBtn" data-ic="expand" aria-label="전체 화면" title="전체 화면"></button>
+  <button id="outBtn" data-ic="logout" aria-label="나가기" title="나가기"></button>
 </div>
+<div id="net" role="status" hidden>연결 끊김 · 재연결 중</div>
+<div class="dock" id="dock"></div>
+<div class="panel" id="panel" hidden></div>
+<input type="file" id="putIn" multiple hidden>
 <script src="js/common.js"></script>
 <script type="module">
-import {
-  auth, r, get, set, remove, onValue, onDisconnect, serverTimestamp, signOut, waitAuth,
-} from './js/fb.js';
+import { r, get, set, remove, onValue, onDisconnect, serverTimestamp, waitAuth, isStudentUser } from './js/fb.js';
 import { mountViewer } from './js/viewer.js';
+import { mountStudentFiles } from './js/files-student.js';
 
-const lid = localStorage.getItem('studentLesson');
+const lid = sessionStorage.getItem('studentLesson');
 const user = await waitAuth();
-const toJoin = (msg) => { if (msg) alert(msg); localStorage.removeItem('studentLesson'); location.replace('index.html'); throw new Error('입장 화면으로 이동'); };
-if (!lid || !user || !user.isAnonymous) toJoin();
+const toHome = (msg) => { if (msg) sessionStorage.setItem('studentMsg', msg); sessionStorage.removeItem('studentLesson'); location.replace('index.html'); };
+const stop = (msg) => { toHome(msg); throw new Error('홈으로 이동'); };
+if (!lid || !isStudentUser(user)) stop();
 const uid = user.uid;
-const me = (await get(r(`members/${lid}/${uid}`))).val();
-if (!me) toJoin();
-let les = null;
-try { les = (await get(r('lessons/' + lid))).val(); } catch (_) { /* */ }
-if (!les || les.status !== 'open') toJoin('끝난 수업이에요. 새 수업 코드로 다시 들어오세요.');
-$('#className').textContent = `${les.className || ''} · ${les.period}교시`;
-$('#me').textContent = `${me.sid} ${me.name || ''}`;
-document.title = (les.className || '수업') + ' · 수업 화면';
+let me = null, les = null;
+try { me = (await get(r(`members/${lid}/${uid}`))).val(); les = me && (await get(r('lessons/' + lid))).val(); } catch (_) { /* */ }
+if (!me) stop();
+if (!les || les.status !== 'open') stop('종료된 수업입니다.');
+document.title = `${les.period}교시 수업`;
 
-onValue(r(`lessons/${lid}/status`), (s) => { if (s.val() !== 'open') { cleanup(); toJoin('수업이 끝났어요.'); } });
+/* 버튼은 마우스를 움직이거나 화면을 누를 때만 잠깐 보임 */
+let hideT = null;
+function wake() { document.body.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('show'), 2500); }
+['mousemove', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+wake();
+
+/* 파일 받기·제출 */
+const filesUi = mountStudentFiles({ lid, uid, dock: $('#dock'), panel: $('#panel'), btn: $('#filesBtn'), input: $('#putIn') });
 
 /* 연결 상태 + 시청 상태 (보이고 + 포커스 있을 때만 '시청 중') */
 const presRef = r(`presence/${lid}/${uid}`);
-const curStatus = () => (document.visibilityState === 'visible' && document.hasFocus() ? 'active' : 'away');
-let lastStatus = null, connected = false;
+const curStatus = () => ((document.visibilityState === 'visible' && document.hasFocus()) || filesUi.picking() ? 'active' : 'away');
+let lastStatus = null, connected = false, left = false, netT = null;
 function report(force) {
   const s = curStatus();
-  if (!connected || (s === lastStatus && !force)) return;
+  if (left || !connected || (s === lastStatus && !force)) return;
   lastStatus = s; set(presRef, { s, t: serverTimestamp() }).catch(() => {});
 }
 onValue(r('.info/connected'), async (snap) => {
   connected = !!snap.val();
-  const c = $('#conn'); c.textContent = connected ? '연결됨' : '연결 끊김 · 다시 연결 중'; c.className = 'pill ' + (connected ? 'ok' : 'bad');
+  clearTimeout(netT);
+  if (connected) $('#net').hidden = true; else netT = setTimeout(() => { $('#net').hidden = false; }, 3000);   // 잠깐 끊긴 것은 안 보여 줌
   if (connected) { await onDisconnect(presRef).remove(); report(true); }
 });
 const soon = () => setTimeout(() => report(), 250);   // iframe 클릭 같은 잠깐의 blur 는 무시
@@ -62,71 +66,38 @@ const soon = () => setTimeout(() => report(), 250);   // iframe 클릭 같은 �
 document.addEventListener('visibilitychange', soon);
 setInterval(() => report(), 1000);
 
-function cleanup() { remove(presRef).catch(() => {}); remove(r(`rtc/${lid}/${uid}`)).catch(() => {}); remove(r(`relay/${lid}/want/${uid}`)).catch(() => {}); }
-$('#logoutBtn').onclick = async () => {
-  if (!confirm('수업에서 나갈까요?')) return;
-  cleanup(); await signOut(auth); toJoin();
-};
+async function leave(msg) {
+  if (left) return; left = true;
+  view.stop();
+  const wait = new Promise((s) => setTimeout(s, 1500));   // 인터넷이 끊겨 있어도 나갈 수 있게
+  await Promise.race([wait, Promise.all([remove(presRef), remove(r(`frtc/${lid}/${uid}`)), remove(r(`rtc/${lid}/${uid}`))].map((p) => p.catch(() => {})))]);
+  toHome(msg);
+}
+$('#outBtn').onclick = () => { if (!filesUi.busy() || confirm('파일을 전송하고 있습니다. 나가시겠습니까?')) leave(); };
 $('#fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
 
-/* 실습 모드: 다른 프로그램으로 가도 괜찮다는 안내 */
+/* 실습 모드 안내 */
+let practice = false, watchInfo = '';
+const drawInfo = () => { $('#info').textContent = [`${les.period}교시`, `${me.sid} ${me.name || ''}`, practice && '실습 중', watchInfo].filter(Boolean).join(' · '); };
+let first = true;
 onValue(r(`live/${lid}/practice`), (s) => {
-  const on = !!s.val(), n = $('#notice');
-  n.classList.toggle('prac', on);
-  n.textContent = on ? '실습 시간이에요. 다른 프로그램으로 가서 따라 해도 괜찮아요.' : '이 화면을 벗어나면(다른 탭·창으로 이동) 선생님께 표시됩니다.';
+  const on = !!s.val();
+  if (on) toast('실습 시간입니다. 다른 프로그램을 사용할 수 있습니다.', 5000);
+  else if (first || practice) toast('화면을 벗어나면 이탈로 기록됩니다.', first ? 3000 : 5000);
+  first = false; practice = on; drawInfo();
 });
-
-/* 선생님이 보낸 파일 → 위쪽 버튼으로 내려받기 */
-const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1e3)) + 'KB');
-let files = {}, firstLoad = true;
-const seenFiles = new Set(), gotFiles = new Set(JSON.parse(sessionStorage.getItem('gotFiles:' + lid) || '[]'));
-function renderFiles() {
-  const ids = Object.keys(files).sort((a, b) => (files[a].t || 0) - (files[b].t || 0));
-  const bar = $('#filesBar'); bar.hidden = !ids.length;
-  const fresh = ids.filter((id) => !seenFiles.has(id));
-  bar.innerHTML = '<span class="fb-h">선생님이 보낸 파일</span>' + ids.map((id) => {
-    const f = files[id];
-    return `<button data-fid="${id}" class="${gotFiles.has(id) ? 'got' : ''}${!firstLoad && fresh.includes(id) ? ' new' : ''}">${ic(gotFiles.has(id) ? 'check' : 'download')}<span class="fb-n">${esc(f.name)}</span><span class="fb-s">${fmtSize(f.size)}</span></button>`;
-  }).join('');
-  if (!firstLoad && fresh.length) toast('선생님이 파일을 보냈어요. 위쪽 버튼을 눌러 내려받으세요.', 5000);
-  fresh.forEach((id) => seenFiles.add(id)); firstLoad = false;
-}
-onValue(r('files/' + lid), (s) => { files = s.val() || {}; renderFiles(); });
-$('#filesBar').onclick = async (e) => {
-  const b = e.target.closest('button[data-fid]'); if (!b || b.disabled) return;
-  const fid = b.dataset.fid, f = files[fid]; if (!f) return;
-  b.disabled = true; const old = b.innerHTML; b.innerHTML = '받는 중…';
-  try {
-    const v = (await get(r(`filedata/${lid}/${fid}`))).val() || {};
-    const parts = [];
-    for (let i = 0; i < f.n; i++) {
-      const bin = atob(v['c' + i] || ''); const u8 = new Uint8Array(bin.length);
-      for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
-      parts.push(u8);
-    }
-    const url = URL.createObjectURL(new Blob(parts, { type: f.type || 'application/octet-stream' }));
-    const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    gotFiles.add(fid); try { sessionStorage.setItem('gotFiles:' + lid, JSON.stringify([...gotFiles])); } catch (_) { /* */ }
-    set(r(`fileget/${lid}/${fid}/${uid}`), true).catch(() => {});
-  } catch (er) { alert('내려받지 못했어요: ' + er.message); }
-  b.disabled = false; b.innerHTML = old; renderFiles();
-};
 
 /* 선생님 화면 (화면 상태·슬라이드·필기·화면 공유 받기는 js/viewer.js) */
 const stage = new Stage($('#stageWrap'));
-mountViewer({
+const view = mountViewer({
   lid, cid: les.cid, uid, stage,
-  onStatus({ sharing, relay, relayGot, videoReady, rtcFail }) {
-    const ss = $('#shareSt');
-    ss.hidden = !sharing;
-    if (!sharing) return;
-    if (relay) { ss.textContent = relayGot ? '사진으로 보는 중 (1초쯤 늦어요)' : '사진 화면 받는 중…'; ss.className = 'pill warn'; }
-    else if (videoReady) { ss.textContent = '실시간 영상'; ss.className = 'pill ok'; }
-    else if (rtcFail) { ss.textContent = '영상 연결 안 됨 · 다시 시도 중'; ss.className = 'pill bad'; }
-    else { ss.textContent = '영상 연결 중…'; ss.className = 'pill'; }
+  onStatus({ sharing, relay, videoReady }) {
+    document.body.classList.toggle('web', stage.layer === 'web');   // 웹페이지 위에서는 마우스 움직임을 알 수 없어서 버튼을 계속 보여 줌
+    watchInfo = !sharing ? '' : relay ? '사진으로 수신 중' : videoReady ? '' : '영상 연결 중';
+    drawInfo();
   },
 });
+onValue(r(`lessons/${lid}/status`), (s) => { if (s.val() !== 'open') leave('수업이 종료되었습니다.'); }, () => leave('수업이 종료되었습니다.'));
 </script>
 </body>
 </html>

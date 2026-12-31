@@ -28,7 +28,7 @@
   </div>
   <div class="admin">
     <div class="card">
-      <div class="row"><span class="sec-title">학생 접속 주소</span><span class="small muted">학생은 이 주소에 들어가서 수업 코드를 입력해요</span></div>
+      <div class="row"><span class="sec-title">학생 접속 주소</span><span class="small muted">학생은 이 주소에서 학번·이름·비밀번호로 로그인하고 수업 코드를 입력해요</span></div>
       <div class="addr" id="addr" style="margin-top:10px"></div>
     </div>
 
@@ -59,8 +59,11 @@
 <script type="module">
 import {
   auth, r, get, set, update, remove, push, onValue, serverTimestamp, waitAuth, googleLogin, ensureTeacher, signOut,
-  skey, normName, newDisplayKey, classLessons, openLesson, closeLesson, deleteLesson, deleteClass, attRows, STATUS, uploadDeck, deleteDeck, PERIODS,
+  skey, normName, newDisplayKey, classLessons, openLesson, closeLesson, deleteLesson, deleteClass, attRows, STATUS, uploadDeck, deleteDeck, PERIODS, schoolYear,
 } from './js/fb.js';
+import { listAccounts, createAccounts, resetPassword } from './js/accounts.js';
+import { tabPosts } from './js/posts-admin.js';
+import { deleteClassPosts, syncEnroll } from './js/posts.js';
 
 const stBadge = (s) => `<span class="st st-${s}">${STATUS[s]}</span>`;
 let selected = localStorage.getItem('adminClass'), tab = localStorage.getItem('adminTab') || 'lessons';
@@ -177,6 +180,7 @@ async function openClass(id) {
   $$('#classList li').forEach((li) => li.classList.toggle('sel', li.dataset.id === id));
   const roster = (await get(r('rosters/' + id))).val() || {};
   cls = { id, name: classes[id].name, roster };
+  syncEnroll(id, classes[id].year, roster).catch(() => {});   // 학생이 자기 반의 공지·과제를 찾을 수 있게
   $('#classPanel').innerHTML = `
     <div class="row">
       <h2 style="margin:0">${esc(cls.name)}</h2>
@@ -187,6 +191,8 @@ async function openClass(id) {
     </div>
     <div class="tabs">
       <button data-tab="lessons">${ic('calendar')}수업</button>
+      <button data-tab="notice">${ic('megaphone')}공지</button>
+      <button data-tab="task">${ic('edit')}과제</button>
       <button data-tab="book">${ic('list')}출석부</button>
       <button data-tab="students">${ic('users')}학생 명단</button>
       <button data-tab="decks">${ic('doc')}자료</button>
@@ -197,8 +203,8 @@ async function openClass(id) {
     await update(r('classes/' + id), { name: n.trim() }); cls.name = n.trim(); openClass(id);
   };
   $('#deleteBtn').onclick = async () => {
-    if (!confirm(`'${cls.name}' 반을 삭제할까요?\n학생 명단, 자료, 출석 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
-    await deleteClass(id); selected = null; cls = null;
+    if (!confirm(`'${cls.name}' 반을 삭제할까요?\n학생 명단, 공지, 과제, 자료, 출석 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
+    await deleteClassPosts(id); await deleteClass(id); selected = null; cls = null;
   };
   $$('.tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
   showTab(tab);
@@ -206,7 +212,11 @@ async function openClass(id) {
 function showTab(t) {
   tab = t; localStorage.setItem('adminTab', t);
   $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ({ lessons: tabLessons, book: tabBook, students: tabStudents, decks: tabDecks })[t]();
+  ({ lessons: tabLessons, book: tabBook, students: tabStudents, decks: tabDecks, notice: () => posts('notice'), task: () => posts('task') })[t]();
+}
+function posts(kind) {
+  const id = cls.id; $('#tabBody').innerHTML = '';
+  tabPosts($('#tabBody'), kind, { cls, classes, isHere: () => cls && cls.id === id && tab === kind }).catch((er) => alert(er.message));
 }
 async function lessonData(l) {
   const [m, a] = await Promise.all([get(r('members/' + l.id)), get(r('att/' + l.id))]);
@@ -362,17 +372,53 @@ async function tabBook() {
 }
 
 /* 👥 학생 명단 */
-function tabStudents() {
+async function tabStudents() {
   const id = cls.id;
   const list = Object.values(cls.roster).sort((a, b) => String(a.sid).localeCompare(String(b.sid)));
+  const accounts = await listAccounts();
+  if (!cls || cls.id !== id || tab !== 'students') return;
+  const y0 = schoolYear(), year = (classes[id] && classes[id].year) || y0;
+  const accOf = (sid, y = year) => accounts.find((a) => a.sid === String(sid) && a.year === y);
+  const none = list.filter((s) => !accOf(s.sid));
+  const accHtml = (s) => {
+    const a = accOf(s.sid);
+    if (!a) return '<span class="muted">없음</span>';
+    return `${a.must ? '첫 비밀번호 안 바꿈' : '사용 중'} <button class="small" data-reset="${esc(s.sid)}">비밀번호 초기화</button>`;
+  };
   $('#tabBody').innerHTML = `
     <div><span class="sec-title">학생 등록</span> <span class="small muted">한 줄에 "학번 이름". 엑셀에서 두 열을 복사해 붙여 넣어도 돼요.</span></div>
     <textarea class="bulk" id="bulk" placeholder="20301 김민준&#10;20302 이서연"></textarea>
     <div class="row"><button class="primary" id="addBtn">등록</button></div>
-    <table class="stu-table" style="margin-top:12px"><thead><tr><th>학번</th><th>이름</th><th></th></tr></thead><tbody>
-    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td style="text-align:right"><button class="small danger" data-del="${esc(s.sid)}">삭제</button></td></tr>`).join('')
-      || '<tr><td colspan="3" class="muted">등록된 학생이 없어요.</td></tr>'}
+    <div class="row" style="margin-top:18px"><span class="sec-title">로그인 계정</span>
+      <select id="accYear" title="학년도">${[y0, y0 + 1].map((y) => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}학년도</option>`).join('')}</select>
+      <button class="primary" id="accMake" ${none.length ? '' : 'disabled'}>${ic('users')}계정 만들기 (${none.length}명)</button>
+      <span class="small muted" id="accMsg">${list.length && !none.length ? '모든 학생에게 계정이 있어요' : ''}</span></div>
+    <table class="stu-table" style="margin-top:12px"><thead><tr><th>학번</th><th>이름</th><th>계정</th><th></th></tr></thead><tbody>
+    ${list.map((s) => `<tr><td>${esc(s.sid)}</td><td>${esc(s.name)}</td><td class="small">${accHtml(s)}</td><td style="text-align:right"><button class="small danger" data-del="${esc(s.sid)}">삭제</button></td></tr>`).join('')
+      || '<tr><td colspan="4" class="muted">등록된 학생이 없어요.</td></tr>'}
     </tbody></table>`;
+  // 이 반의 학년도. 계정의 학년도와 같아야 학생이 수업에 들어올 수 있음(보안 규칙)
+  const setYear = async (y) => { await update(r('classes/' + id), { year: y }); classes[id] = { ...classes[id], year: y }; await syncEnroll(id, y, cls.roster); };
+  $('#accYear').onchange = async () => { try { await setYear(+$('#accYear').value); tabStudents(); } catch (er) { alert(er.message); } };
+  $('#accMake').onclick = async () => {
+    const btn = $('#accMake'); btn.disabled = true;
+    let made = [];
+    try {
+      const res = await createAccounts(none, year, (m) => { if ($('#accMsg')) $('#accMsg').textContent = m; });
+      made = res.made;
+      await setYear(year);
+      if (res.failed.length) alert(`${res.failed.length}명은 만들지 못했어요. 다시 누르면 남은 학생만 만들어요.\n\n${res.failed[0].why}`);
+    } catch (er) { alert(er.message); }
+    await tabStudents();
+    if (made.length) showPasswords(made);
+  };
+  $$('[data-reset]').forEach((b) => (b.onclick = async () => {
+    const s = list.find((x) => String(x.sid) === b.dataset.reset), a = accOf(b.dataset.reset);
+    if (!confirm(`${s.sid} ${s.name} 학생의 비밀번호를 초기화할까요?\n지금 비밀번호로는 더 이상 로그인할 수 없어요.`)) return;
+    b.disabled = true;
+    try { const pw = await resetPassword(a.uid); await tabStudents(); showPasswords([{ sid: s.sid, name: s.name, pw }]); }
+    catch (er) { alert(er.message); b.disabled = false; }
+  }));
   $('#addBtn').onclick = async () => {
     const u = {}, skipped = []; let n = 0;
     for (const raw of $('#bulk').value.split(/\r?\n/)) {
@@ -386,8 +432,15 @@ function tabStudents() {
       u[`rosters/${id}/${skey(sid)}`] = { sid, name, n: normName(name) }; n++;
     }
     if (!n) { alert('등록할 줄을 찾지 못했어요.\n한 줄에 "학번 이름" 모양으로 넣어 주세요. (예: 20301 김민준)'); return; }
+    // 이미 계정이 있는 학생의 이름을 고치면 계정 이름도 같이 고침 (다르면 로그인이 안 됨)
+    const renamed = [];
+    for (const [k, v] of Object.entries(u)) {
+      const a = k.startsWith('rosters/') && accOf(v.sid);
+      if (a && a.n !== v.n) { u[`accounts/${a.uid}/name`] = v.name; u[`accounts/${a.uid}/n`] = v.n; renamed.push(`${v.sid} ${v.name}`); }
+    }
     try {
       await update(r(''), u);
+      if (renamed.length) alert('이름이 바뀐 학생이 있어요.\n' + renamed.join('\n') + '\n\n오타를 고친 것이 아니라 다른 학생이 그 학번을 쓰게 된 거라면 비밀번호를 꼭 초기화해 주세요.');
     } catch (er) { alert('저장하지 못했어요: ' + er.message); return; }
     toast(`${n}명 등록했어요.` + (skipped.length ? ` (건너뛴 줄 ${skipped.length}개)` : ''));
     if (skipped.length) alert('이 줄들은 학번이나 이름을 찾지 못해 건너뛰었어요:\n\n' + skipped.slice(0, 20).join('\n'));
@@ -395,8 +448,30 @@ function tabStudents() {
   };
   $$('[data-del]').forEach((b) => (b.onclick = async () => {
     if (!confirm(b.dataset.del + ' 학생을 명단에서 삭제할까요?')) return;
-    await remove(r(`rosters/${id}/${skey(b.dataset.del)}`)); openClass(id);
+    await update(r(''), { [`rosters/${id}/${skey(b.dataset.del)}`]: null, [`enroll/${year}/${skey(b.dataset.del)}/${id}`]: null }); openClass(id);
   }));
+}
+
+/* 새로 만든 첫 비밀번호: 이 창에서만 한 번 보여 줌 (어디에도 저장하지 않음) */
+function showPasswords(rows) {
+  openModal(`
+    <div class="row"><h3 style="margin:0">첫 비밀번호 (${rows.length}명)</h3><span class="spacer"></span>
+      <button class="small" id="pwCsv">${ic('download')}엑셀(CSV) 내려받기</button><button class="small" id="mClose">닫기</button></div>
+    <div class="small muted" style="margin:10px 0;line-height:1.6">이 창을 닫으면 <b>다시 볼 수 없어요.</b> 학생에게 각자 자기 것만 알려 주세요. 학생이 처음 로그인하면 새 비밀번호로 바꿔요.</div>
+    <table class="stu-table"><thead><tr><th>학번</th><th>이름</th><th>첫 비밀번호</th></tr></thead><tbody>
+      ${rows.map((x) => `<tr><td>${esc(x.sid)}</td><td>${esc(x.name)}</td><td style="font-family:Consolas,monospace;font-size:16px">${esc(x.pw)}</td></tr>`).join('')}
+    </tbody></table>`);
+  let saved = false;
+  const close = () => { if (saved || confirm('닫으면 비밀번호를 다시 볼 수 없어요. 닫을까요?')) { $('#modal').onclick = old; closeModal(); } };
+  const old = $('#modal').onclick;
+  $('#modal').onclick = (e) => { if (e.target.id === 'modal') close(); };
+  $('#mClose').onclick = close;
+  $('#pwCsv').onclick = () => {
+    const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = '\ufeff' + [['학번', '이름', '첫 비밀번호'], ...rows.map((x) => [x.sid, x.name, x.pw])].map((l) => l.map(q).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `첫비밀번호_${cls.name}_${todayStr()}.csv`; a.click(); saved = true;
+  };
 }
 
 /* 📄 자료 */

@@ -31,7 +31,7 @@ button.danger { color: var(--red-ink); background: var(--red-bg); }
 button.danger:hover { background: #ffdfe1; }
 button.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
 button:disabled { opacity: .45; cursor: default; transform: none; }
-input[type=text], input[type=password], input[type=url], input[type=date], input[type=number], select, textarea {
+input[type=text], input[type=password], input[type=url], input[type=date], input[type=time], input[type=number], select, textarea {
   border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; background: var(--fill); outline: none; min-width: 0;
   transition: border-color .15s, background .15s;
 }
@@ -289,6 +289,13 @@ textarea.bulk { width: 100%; min-height: 130px; resize: vertical; margin-top: 10
 .sf-x { background: none; padding: 2px; color: var(--muted); }
 .sf-x .ic { width: 14px; height: 14px; }
 .files-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; background: var(--brand-bg, #e8f3ff); }
+.files-bar .fb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+.files-bar .fb-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; font-size: 13px; padding: 6px 10px; border-radius: 10px; max-width: 100%; }
+.files-bar .fb-chip.ok { color: var(--green-ink); }
+.files-bar .fb-chip.bad { background: var(--red-bg); color: var(--red-ink); flex-wrap: wrap; }
+.files-bar .fb-chip .fb-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50vw; }
+.files-bar button.primary { background: var(--brand); color: #fff; }
+#collectBtn.on { background: var(--brand-bg); color: var(--brand); }
 .files-bar .fb-h { font-size: 13px; font-weight: 700; color: var(--brand); }
 .files-bar button { background: #fff; font-size: 14px; padding: 8px 12px; border-radius: 10px; max-width: 100%; }
 .files-bar button .fb-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
@@ -332,3 +339,18 @@ body.viewer { background: #0b0d10; overflow: hidden; }
 .viewer-fs:hover { background: var(--brand-dark); }
 body.viewer.idle { cursor: none; }
 body.viewer.idle .viewer-info, body.viewer.idle .viewer-fs { opacity: 0; pointer-events: none; }
+
+/* ── 관리: 공지·과제 ── */
+.compose { display: grid; gap: 14px; }
+.compose label { display: grid; gap: 4px; font-size: 13px; color: var(--sub); }
+.compose label input, .compose label textarea { font-size: 15px; color: var(--ink); }
+.compose textarea { resize: vertical; line-height: 1.6; }
+.compose .ck { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-right: 14px; }
+.compose .row { align-items: end; } .compose .row .ck { padding-bottom: 10px; }
+.compose fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 0; }
+.compose legend { font-size: 13px; color: var(--sub); padding: 0 4px; }
+.compose .sf { background: var(--fill); border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+.sub-text { max-width: 300px; max-height: 120px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin: 4px 0; }
+.stu-table textarea { width: 220px; resize: vertical; }
+a.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; background: var(--fill); color: var(--ink); font-weight: 600; text-decoration: none; }
+a.btn:hover { background: var(--fill2); } a.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }

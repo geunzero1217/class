@@ -19,3 +19,7 @@ export const iceServers = [
 // ③ 지각 기준(분): 수업을 연 뒤 이 시간이 지나 처음 들어오면 '지각'
 export const LATE_MINUTES = 10;
 export const PERIODS = 7;
+
+// ④ 과제 파일을 선생님 드라이브에 저장하는 프로그램 (apps-script/Code.gs 를 배포한 주소)
+export const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbweo67XIUmDsrB_kSMYs0dChlyjvlTzu3fd-ew2916O3CWVVWQF5nxstn2Z-989YaUv/exec';
+export const DRIVE_FOLDER = '1FpXJtqR4PkKw-6jD5d_8-9GTsXP0z4yK';

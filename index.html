@@ -2,75 +2,180 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>수업 입장</title>
-<link rel="stylesheet" href="css/style.css">
+<title>가림고 정보 수업</title>
+<!-- 글꼴이 늦거나 막혀 있어도 화면이 먼저 나오게 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/student.css">
 </head>
 <body>
-<div class="center-page">
-  <div class="card login">
-    <div class="logo" data-ic="monitor"></div>
-    <h1>수업 입장</h1>
-    <div class="muted">선생님이 알려 준 <b>수업 코드</b>와 학번·이름을 입력하세요.</div>
-    <form id="f">
-      <input id="code" class="code-in" type="text" inputmode="numeric" maxlength="6" placeholder="수업 코드 6자리" autocomplete="off" required>
-      <input id="sid" type="text" inputmode="numeric" placeholder="학번 (예: 20301)" autocomplete="off" required>
-      <input id="name" type="text" placeholder="이름" autocomplete="off" required>
-      <button class="primary" type="submit" id="go">입장하기</button>
-      <div class="err" id="err"></div>
+<div class="sign" id="sign" hidden>
+  <section id="vLogin" hidden>
+    <div class="site">가림고 정보 수업<small>박근영 선생님</small></div>
+    <h1>로그인</h1>
+    <form id="fLogin">
+      <label>학번<input class="in" id="sid" type="text" inputmode="numeric" autocomplete="off" required></label>
+      <label>이름<input class="in" id="name" type="text" autocomplete="off" required></label>
+      <label>비밀번호<input class="in" id="pw" type="password" autocomplete="off" required></label>
+      <div class="err" role="alert"></div>
+      <button class="btn" type="submit">로그인</button>
     </form>
-    <div class="foot"><a href="admin.html">선생님이신가요?</a></div>
-  </div>
+  </section>
+  <section id="vPw" hidden>
+    <div class="site">가림고 정보 수업<small>박근영 선생님</small></div>
+    <h1>비밀번호 변경</h1>
+    <p class="kind" id="pwWhy"></p>
+    <form id="fPw">
+      <label>새 비밀번호 (8자 이상)<input class="in" id="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>새 비밀번호 확인<input class="in" id="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="err" role="alert"></div>
+      <button class="btn" type="submit">변경</button>
+    </form>
+    <div class="foot"><button class="link" id="pwBack"></button></div>
+  </section>
 </div>
+
+<div class="home" id="home" hidden>
+  <aside class="side">
+    <div class="ws">가림고 정보 수업<small>박근영 선생님</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="live" id="live"></div>
+    <button class="me" data-me><span class="av"></span><b class="nm"></b></button>
+  </aside>
+  <main class="mid">
+    <header class="hd">
+      <h1 class="only-w" id="hdW"></h1>
+      <h1 class="only-m" id="hdM"></h1>
+      <button class="av only-m" data-me aria-label="내 계정"></button>
+    </header>
+    <div class="cols"><section class="due" id="due"></section><div class="flow" id="flow"></div></div>
+  </main>
+  <aside class="right" id="right" hidden></aside>
+  <nav class="bar" id="bar"></nav>
+  <input type="file" id="subIn" multiple hidden>
+</div>
+
+<dialog id="meBox">
+  <div class="who"><span class="av"></span><span id="meName"></span></div>
+  <button class="btn w" id="toPw">비밀번호 변경</button>
+  <button class="btn w" id="out">로그아웃</button>
+  <button class="btn w" id="meX">닫기</button>
+</dialog>
+
 <script src="js/common.js"></script>
 <script type="module">
-import { auth, r, get, set, serverTimestamp, signInAnonymously, signOut, waitAuth, normName } from './js/fb.js';
+import { auth, r, get, set, onValue, serverTimestamp, signOut, waitAuth, isStudentUser, studentLogin, changeMyPassword, myAccount } from './js/fb.js';
+import { mountHome } from './js/home.js';
 
-const qs = new URLSearchParams(location.search);
-try { const saved = JSON.parse(localStorage.getItem('studentMe') || '{}'); $('#sid').value = saved.id || ''; $('#name').value = saved.name || ''; } catch (_) { /* */ }
-if (qs.get('code')) $('#code').value = qs.get('code').replace(/\D/g, '').slice(0, 6);
-(qs.get('code') ? ($('#sid').value ? $('#name') : $('#sid')) : $('#code')).focus();
-$('#code').addEventListener('input', () => { $('#code').value = $('#code').value.replace(/\D/g, '').slice(0, 6); });
+const qCode = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
+localStorage.removeItem('studentMe'); localStorage.removeItem('studentLesson');   // 예전 버전이 남긴 학번·이름 지우기
+let acc = null, uid = null;
 
-// 이미 들어가 있는 수업이 있으면 바로 이동
-(async () => {
-  const lid = localStorage.getItem('studentLesson');
-  const user = await waitAuth();
-  if (lid && user && user.isAnonymous && !qs.get('code')) {
-    try { if ((await get(r(`lessons/${lid}/status`))).val() === 'open') location.replace('student.html'); } catch (_) { /* */ }
-  }
-})();
+const say = sessionStorage.getItem('studentMsg');   // 수업 화면에서 돌아올 때 남긴 안내
+if (say) { sessionStorage.removeItem('studentMsg'); toast(say, 4000); }
 
-$('#f').onsubmit = async (e) => {
-  e.preventDefault(); $('#err').textContent = ''; $('#go').disabled = true;
-  const code = $('#code').value.trim(), sid = $('#sid').value.trim(), name = $('#name').value.trim();
-  try {
-    let user = await waitAuth();
-    if (user && !user.isAnonymous) {
-      throw new Error('이 브라우저는 선생님 계정으로 로그인되어 있어요. 학생 화면을 시험하려면 시크릿 창(Ctrl+Shift+N)이나 다른 기기에서 열어 주세요.');
-    }
-    if (!user) user = (await signInAnonymously(auth)).user;
-    const lid = (await get(r('codes/' + code))).val();
-    if (!lid) throw new Error('수업 코드가 맞지 않거나 이미 끝난 수업이에요.');
-    let mine = null;
-    try { mine = (await get(r(`members/${lid}/${user.uid}`))).val(); } catch (_) { /* */ }
-    if (mine && mine.sid !== sid) {        // 같은 기기에서 다른 학생이 들어오는 경우: 새 익명 계정으로
-      await signOut(auth); user = (await signInAnonymously(auth)).user; mine = null;
-    }
-    if (!mine) {
-      try {
-        await set(r(`members/${lid}/${user.uid}`), { sid, n: normName(name), name, at: serverTimestamp() });
-      } catch (_) { throw new Error('이 수업 명단에 없는 학번·이름이에요. 선생님께 확인해 주세요.'); }
-    }
-    localStorage.setItem('studentLesson', lid);
-    localStorage.setItem('studentMe', JSON.stringify({ id: sid, name }));
-    location.href = 'student.html';
-  } catch (er) {
-    $('#err').textContent = er.code === 'auth/admin-restricted-operation' || er.code === 'auth/operation-not-allowed'
-      ? '지금은 입장할 수 없어요. 선생님께 알려 주세요. (Firebase 익명 로그인이 꺼져 있음)'
-      : er.code === 'auth/network-request-failed' ? '인터넷 연결을 확인해 주세요.' : er.message;
-    $('#go').disabled = false;
-  }
+function show(id) {
+  $('#home').hidden = id !== 'home'; $('#sign').hidden = id === 'home';
+  $('#vLogin').hidden = id !== 'vLogin'; $('#vPw').hidden = id !== 'vPw';
+  if (id === 'vPw') { $('#pwWhy').textContent = acc.must ? '처음 로그인하면 비밀번호를 변경해야 합니다.' : ''; $('#pwBack').textContent = acc.must ? '로그아웃' : '취소'; }
+  const i = id !== 'home' && $('#' + id + ' input'); if (i) i.focus();
+}
+/** 처리하는 동안 버튼을 막고, 오류는 그 폼 안에 보여 줌 */
+const onSubmit = (f, fn) => {
+  const err = $('.err', f), btn = $('button', f);
+  f.onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = ''; btn.disabled = true;
+    try { await fn(); } catch (er) { err.textContent = er.message; }
+    btn.disabled = false;
+  };
 };
+async function logout() { sessionStorage.removeItem('studentLesson'); await signOut(auth); location.replace('index.html'); }
+
+/* ── 로그인 ── */
+onSubmit($('#fLogin'), async () => {
+  const u = auth.currentUser;
+  if (u && !u.isAnonymous && !isStudentUser(u)) throw new Error('선생님 계정으로 로그인되어 있습니다. 시크릿 창이나 다른 기기에서 로그인하세요.');
+  const pw = $('#pw').value; $('#pw').value = '';
+  const res = await studentLogin($('#sid').value.trim(), $('#name').value, pw);
+  acc = res.acc; uid = res.user.uid; start();
+});
+onSubmit($('#fPw'), async () => {
+  const a = $('#pw1').value;
+  if (a !== $('#pw2').value) throw new Error('새 비밀번호가 일치하지 않습니다.');
+  if (a.includes(acc.sid)) throw new Error('학번이 포함된 비밀번호는 사용할 수 없습니다.');
+  try { await changeMyPassword(a); } catch (er) {
+    if (er.code === 'auth/requires-recent-login') throw new Error('다시 로그인한 후 변경하세요.');
+    if (er.code === 'auth/weak-password') throw new Error('더 긴 비밀번호를 입력하세요.');
+    throw new Error('변경하지 못했습니다. 인터넷 연결을 확인하세요.');
+  }
+  $('#fPw').reset(); acc.must = null; toast('비밀번호가 변경되었습니다.'); start();
+});
+$('#pwBack').onclick = () => (acc.must ? logout() : show('home'));
+
+/* ── 홈 ── */
+$$('[data-me]').forEach((b) => (b.onclick = () => $('#meBox').showModal()));
+$('#meX').onclick = () => $('#meBox').close();
+$('#toPw').onclick = () => { $('#meBox').close(); show('vPw'); };
+$('#out').onclick = logout;
+
+let cur = null, joined = false, watching = false;
+function start() {
+  if (acc.must) { show('vPw'); return; }
+  $$('.av').forEach((e) => (e.textContent = [...acc.name][0]));
+  $$('.nm').forEach((e) => (e.textContent = acc.name)); $('#meName').textContent = `${acc.sid} ${acc.name}`;
+  show('home');
+  if (!watching) { watching = true; drawLive(!!qCode); watchCurrent(); mountHome({ uid, acc }); }
+}
+/* 우리 반 수업이 열렸는지. 다른 반 수업이 진행 중이면 규칙이 막으므로 잠시 뒤 다시 확인 */
+function watchCurrent() {
+  const again = () => { set1(null); setTimeout(watchCurrent, 15000); };
+  onValue(r('current'), (s) => set1(s.val()), again);
+}
+async function set1(c) {
+  const lid = c && c.lid;
+  if (lid && cur && cur.lid === lid) return;
+  if (!lid && !cur) return;
+  let mine = false;
+  if (lid) { try { mine = (await get(r(`members/${lid}/${uid}`))).exists(); } catch (_) { /* */ } }
+  cur = lid ? c : null; joined = mine;
+  drawLive(!joined && !!$('#code'));   // 코드를 입력하던 중이면 입력 칸을 그대로 둠
+}
+function drawLive(form) {
+  const box = $('#live'), typed = $('#code') ? $('#code').value : qCode;
+  box.classList.toggle('off', !cur);
+  box.innerHTML = `<div class="st"><i></i>${cur ? `${cur.period ? esc(cur.period) + '교시 ' : ''}수업 중` : '진행 중인 수업 없음'}</div>`
+    + (form ? '<form id="fCode"><input class="in" id="code" type="text" inputmode="numeric" maxlength="6" placeholder="수업 코드" aria-label="수업 코드 6자리" autocomplete="off" required><button class="btn">참여</button><div class="err" role="alert"></div></form>'
+      : `<button class="btn" id="join">${cur ? '수업 참여' : '수업 코드 입력'}</button>`);
+  if (!form) { $('#join').onclick = () => (joined ? enter(cur.lid) : drawLive(true)); return; }
+  const c = $('#code'); c.value = typed; c.focus();
+  c.oninput = () => { c.value = c.value.replace(/\D/g, '').slice(0, 6); };
+  onSubmit($('#fCode'), join);
+}
+async function join() {
+  const code = $('#code').value;
+  if (code.length !== 6) throw new Error('수업 코드 6자리를 입력하세요.');
+  let lid = null;
+  try { lid = (await get(r('codes/' + code))).val(); } catch (_) { throw new Error('인터넷 연결을 확인하세요.'); }
+  if (!lid) throw new Error('수업 코드가 올바르지 않습니다.');
+  if (!(await get(r(`members/${lid}/${uid}`))).exists()) {
+    try { await set(r(`members/${lid}/${uid}`), { sid: acc.sid, n: acc.n, name: acc.name, code, at: serverTimestamp() }); }
+    catch (_) { throw new Error('이 수업의 명단에 없습니다. 선생님께 문의하세요.'); }
+  }
+  enter(lid);
+}
+function enter(lid) { sessionStorage.setItem('studentLesson', lid); location.href = 'student.html'; }
+
+/* ── 처음 열 때 ── */
+const user = await waitAuth();
+if (isStudentUser(user)) { uid = user.uid; acc = await myAccount(uid); }
+if (!acc) show('vLogin');
+else {
+  // 수업 중에 새로 열었으면 바로 수업으로
+  const lid = sessionStorage.getItem('studentLesson');
+  let open = false;
+  if (lid && !qCode && !acc.must) { try { open = (await get(r(`lessons/${lid}/status`))).val() === 'open'; } catch (_) { /* */ } }
+  if (open) location.replace('student.html'); else start();
+}
+window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 그림
 </script>
 </body>
 </html>

@@ -47,8 +47,9 @@ class Stage {
   }
   setAspect(a) { if (a && isFinite(a) && Math.abs(a - this.aspect) > 0.001) { this.aspect = a; this.fit(); } }
   fit() {
-    const W = this.wrap.clientWidth, H = this.wrap.clientHeight;
-    if (!W || !H) return;
+    const cs = getComputedStyle(this.wrap);   // clientWidth 에는 안쪽 여백이 들어 있어서 빼야 오른쪽이 안 잘림
+    const W = this.wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = this.wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (W <= 0 || H <= 0) return;
     let w = W, h = W / this.aspect;
     if (h > H) { h = H; w = H * this.aspect; }
     w = Math.floor(w); h = Math.floor(h);
@@ -195,6 +196,9 @@ function ago(ms) {
 }
 /* 아이콘 (직접 그린 선 아이콘, 24×24). HTML: <i data-ic="pen"></i>  /  JS 문자열: ic('pen') */
 const ICONS = {
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  megaphone: '<path d="M4 10v4h3l7 4V6l-7 4zM18 9.5a4 4 0 0 1 0 5"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
   prev: '<path d="M15 18l-6-6 6-6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',

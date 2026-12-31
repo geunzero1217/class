@@ -1,11 +1,12 @@
 // Firebase 공통: 초기화, 로그인, 수업·출석·자료 처리
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
-  getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut,
+  getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut, connectAuthEmulator,
+  signInWithEmailAndPassword, updatePassword, setPersistence, browserSessionPersistence,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getDatabase, ref, get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved,
-  onDisconnect, serverTimestamp, query, orderByChild, equalTo, off,
+  onDisconnect, serverTimestamp, query, orderByChild, equalTo, off, connectDatabaseEmulator,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import { firebaseConfig, iceServers, LATE_MINUTES, PERIODS } from './firebase-config.js';
 
@@ -18,9 +19,13 @@ if (!CONFIGURED) {
   throw new Error('firebase-config.js 를 먼저 채워 주세요');
 }
 
-export const app = initializeApp(firebaseConfig);
+// 이 컴퓨터 안에서만 시험할 때(localhost + localStorage.emu): 실제 데이터 대신 가짜 서버(에뮬레이터)에 붙음
+export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && !!localStorage.getItem('emu');
+export const PROJECT = EMU ? 'demo-class' : firebaseConfig.projectId;
+export const app = initializeApp(EMU ? { ...firebaseConfig, projectId: PROJECT, databaseURL: 'http://127.0.0.1:9000?ns=demo-class-default-rtdb' } : firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
+if (EMU) { connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); connectDatabaseEmulator(db, '127.0.0.1', 9000); }
 export const r = (p) => (p ? ref(db, p) : ref(db));   // r('') = 데이터베이스 맨 위 (여러 곳을 한꺼번에 바꿀 때)
 export {
   get, set, update, remove, push, onValue, onChildAdded, onChildChanged, onChildRemoved, onDisconnect,
@@ -36,6 +41,39 @@ export function waitAuth() {
 }
 export const normName = (s) => String(s || '').replace(/\s+/g, '');
 export const skey = (sid) => 's' + sid;          // 학번을 키로 쓸 때 앞에 s (숫자 키가 배열로 바뀌는 것 방지)
+
+/* ───────── 학생 로그인 (학번 + 이름 + 비밀번호) ─────────
+   학번에 학년도를 붙인 가상 이메일로 바꿔 Firebase 로그인에 맡긴다. 비밀번호는 어디에도 따로 저장하지 않는다.
+   로그인만으로는 아무 권한이 없고, 선생님만 쓰는 accounts/{uid} 에 등록돼 있어야 한다(보안 규칙이 확인). */
+export const schoolYear = (d = new Date()) => (d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1);   // 3월에 시작
+export const studentEmail = (year, sid) => `y${year}-${String(sid).trim().toLowerCase()}@student.invalid`;
+export const isStudentUser = (u) => !!u && !u.isAnonymous && u.providerData.some((p) => p.providerId === 'password');
+const LOGIN_FAIL = '학번, 이름 또는 비밀번호가 올바르지 않습니다.';
+export const myAccount = async (uid) => { try { return (await get(r('accounts/' + uid))).val(); } catch (_) { return null; } };
+export async function studentLogin(sid, name, pw) {
+  await setPersistence(auth, browserSessionPersistence);   // 브라우저를 닫으면 로그아웃 (공용 컴퓨터)
+  const y = schoolYear();
+  const years = new Date().getMonth() < 2 ? [y, y + 1] : [y];   // 1~2월에는 다음 학년도 계정도 미리 쓸 수 있음
+  for (const year of years) {
+    let user;
+    try { user = (await signInWithEmailAndPassword(auth, studentEmail(year, sid), pw)).user; }
+    catch (er) {
+      if (er.code === 'auth/network-request-failed') throw new Error('인터넷 연결을 확인하세요.');
+      if (er.code === 'auth/too-many-requests') throw new Error('로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.');
+      if (er.code === 'auth/operation-not-allowed') throw new Error('현재 로그인을 사용할 수 없습니다. 선생님께 문의하세요.');
+      continue;
+    }
+    const acc = await myAccount(user.uid);
+    if (acc && acc.sid === String(sid).trim() && acc.n === normName(name)) return { user, acc };
+    await signOut(auth);
+  }
+  throw new Error(LOGIN_FAIL);
+}
+/** 비밀번호 바꾸기 (첫 로그인이면 '바꿔야 함' 표시도 지움) */
+export async function changeMyPassword(pw) {
+  await updatePassword(auth.currentUser, pw);
+  await remove(r(`accounts/${auth.currentUser.uid}/must`));
+}
 
 /* ───────── 선생님 로그인 ───────── */
 export async function googleLogin() {
@@ -95,21 +133,20 @@ export async function newDisplayKey() {
   await set(r('displayKey'), k);
   return k;
 }
+/* 수업이 끝나면 지우는 것들 (화면 상태, 필기, 주고받은 파일 등) */
+const LIVE_PATHS = ['live', 'ink', 'pointer', 'rtc', 'relay', 'presence', 'displays', 'files', 'filedata', 'fileget', 'filewant', 'frtc', 'handin', 'handmeta', 'handdata'];
+const liveClear = (lid) => Object.fromEntries(LIVE_PATHS.map((p) => [`${p}/${lid}`, null]));
 export async function closeLesson(lid) {
   const l = (await get(r('lessons/' + lid))).val();
   if (!l) return;
-  const u = {
-    [`lessons/${lid}/status`]: 'closed', [`lessons/${lid}/closedAt`]: serverTimestamp(),
-    [`live/${lid}`]: null, [`ink/${lid}`]: null, [`pointer/${lid}`]: null, [`rtc/${lid}`]: null, [`relay/${lid}`]: null, [`presence/${lid}`]: null, [`displays/${lid}`]: null, [`files/${lid}`]: null, [`filedata/${lid}`]: null, [`fileget/${lid}`]: null,
-  };
+  const u = { [`lessons/${lid}/status`]: 'closed', [`lessons/${lid}/closedAt`]: serverTimestamp(), ...liveClear(lid) };
   if (l.code) u[`codes/${l.code}`] = null;
   await clearCurrentIf(lid, u);
   await update(r(''), u);
 }
 export async function deleteLesson(lid) {
   const l = (await get(r('lessons/' + lid))).val();
-  const u = { [`lessons/${lid}`]: null, [`members/${lid}`]: null, [`att/${lid}`]: null, [`live/${lid}`]: null, [`ink/${lid}`]: null,
-    [`pointer/${lid}`]: null, [`rtc/${lid}`]: null, [`relay/${lid}`]: null, [`presence/${lid}`]: null, [`displays/${lid}`]: null, [`files/${lid}`]: null, [`filedata/${lid}`]: null, [`fileget/${lid}`]: null };
+  const u = { [`lessons/${lid}`]: null, [`members/${lid}`]: null, [`att/${lid}`]: null, ...liveClear(lid) };
   if (l && l.code && l.status === 'open') u[`codes/${l.code}`] = null;
   await clearCurrentIf(lid, u);
   await update(r(''), u);
